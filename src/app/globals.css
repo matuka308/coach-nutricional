@@ -99,12 +99,70 @@ details > summary::-webkit-details-marker {
   display: none;
 }
 
+/*
+ * IMPRESIÓN / GUARDAR COMO PDF
+ *
+ * La app es de tema oscuro: el texto es casi blanco. Sobre papel blanco eso sale
+ * invisible, y el PDF queda en blanco. No alcanza con cambiar el fondo del body:
+ * hay que forzar el color de TODOS los elementos, porque las utilidades de
+ * Tailwind siguen aplicando sus colores de pantalla.
+ */
 @media print {
-  body {
-    background: #fff;
-    color: #000;
+  @page {
+    margin: 14mm 12mm;
   }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  /* Todo a negro sobre blanco, sin importar qué clase traiga el elemento. */
+  *,
+  *::before,
+  *::after {
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    color: #111 !important;
+    background-color: transparent !important;
+    border-color: #c9ced2 !important;
+  }
+
+  /* El acento se mantiene, en una versión legible en papel. */
+  .text-accent,
+  .print-acento {
+    color: #b23214 !important;
+  }
+
   .no-print {
     display: none !important;
+  }
+
+  /* Los gramos son el dato que se consulta en la cocina: que resalten. */
+  td.numeric,
+  .numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Que no se parta una comida ni un día por la mitad entre dos hojas. */
+  table,
+  tr,
+  img {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  a {
+    text-decoration: none;
   }
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Area, Aviso, Campo, Escala, Opciones, Selector, Texto } from "@/components/ui";
+import { Area, Aviso, Campo, Escala, Numero, Opciones, Selector, Texto } from "@/components/ui";
 import { COACH } from "@/lib/coach";
 import { generarPlan } from "@/lib/engine";
 import type {
@@ -78,6 +78,7 @@ const DEFECTO: Intake = {
   experienciaGeles: false,
   suplementosActuales: [],
   aperturaSuplementos: true,
+  usaProteinaPolvo: false,
   condicionesMedicas: [],
   medicacion: "",
   embarazoLactancia: false,
@@ -112,6 +113,12 @@ export default function Evaluacion() {
     });
   };
 
+  // Se comprueba por rango en positivo (`a <= x && x <= b`) y no por lo
+  // contrario: cualquier comparación contra NaN devuelve false, así que la forma
+  // negada dejaría pasar los campos vacíos sin avisar.
+  const enRango = (x: number | undefined, min: number, max: number) =>
+    typeof x === "number" && Number.isFinite(x) && x >= min && x <= max;
+
   const validar = (p: number): Record<string, string> => {
     const e: Record<string, string> = {};
     if (p === 0) {
@@ -120,23 +127,35 @@ export default function Evaluacion() {
       // cargan tiene que estar bien escrito.
       if (d.email.trim() !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))
         e.email = "Ese email no parece válido. Podés dejarlo vacío si preferís.";
-      if (d.edad < 12 || d.edad > 90) e.edad = "Ingresá una edad entre 12 y 90.";
+      if (!enRango(d.edad, 12, 90)) e.edad = "Ingresá una edad entre 12 y 90.";
     }
     if (p === 1) {
-      if (d.peso < 35 || d.peso > 220) e.peso = "Ingresá un peso entre 35 y 220 kg.";
-      if (d.altura < 130 || d.altura > 220) e.altura = "Ingresá una altura entre 130 y 220 cm.";
-      if (d.grasaCorporal !== undefined && (d.grasaCorporal < 3 || d.grasaCorporal > 60))
+      if (!enRango(d.peso, 35, 220)) e.peso = "Ingresá un peso entre 35 y 220 kg.";
+      if (!enRango(d.altura, 130, 220))
+        e.altura = "Ingresá una altura entre 130 y 220 cm.";
+      if (d.grasaCorporal !== undefined && !enRango(d.grasaCorporal, 3, 60))
         e.grasaCorporal = "El porcentaje de grasa debe estar entre 3 y 60.";
+      if (d.pesoObjetivo !== undefined && !enRango(d.pesoObjetivo, 35, 220))
+        e.pesoObjetivo = "Ingresá un peso objetivo entre 35 y 220 kg.";
     }
     if (p === 2) {
-      if (d.horasSueno < 3 || d.horasSueno > 12) e.horasSueno = "Ingresá entre 3 y 12 horas.";
-      if (d.pasosDiarios < 0 || d.pasosDiarios > 40000) e.pasosDiarios = "Ingresá un número de pasos realista.";
+      if (!enRango(d.horasSueno, 3, 12)) e.horasSueno = "Ingresá entre 3 y 12 horas.";
+      if (!enRango(d.pasosDiarios, 0, 40000))
+        e.pasosDiarios = "Ingresá un número de pasos realista.";
+    }
+    if (p === 3) {
+      if (!enRango(d.anosExperiencia, 0, 60))
+        e.anosExperiencia = "Ingresá los años que llevás entrenando.";
     }
     if (p === 4) {
       if (d.sesiones.length === 0)
         e.sesiones = "Agregá al menos una sesión de entrenamiento. Si no entrenás, este plan no es para vos.";
-      if (d.sesiones.some((s) => s.duracion < 10 || s.duracion > 360))
+      // Se valida al avanzar en vez de recortar mientras se escribe: forzar el
+      // valor tecla por tecla es justamente lo que hace incómodo tipear.
+      if (d.sesiones.some((s) => !enRango(s.duracion, 10, 360)))
         e.sesiones = "Cada sesión debe durar entre 10 y 360 minutos.";
+      else if (d.sesiones.some((s) => !enRango(s.rpe, 1, 10)))
+        e.sesiones = "El RPE de cada sesión va del 1 al 10.";
     }
     if (p === 5) {
       if (d.comidasPorDia < 3 || d.comidasPorDia > 6) e.comidasPorDia = "Elegí entre 3 y 6 comidas.";
@@ -334,10 +353,9 @@ function PasoVos({ d, set, errores }: Props) {
           <Texto value={d.pais ?? ""} onChange={(e) => set("pais", e.target.value)} />
         </Campo>
         <Campo label="Edad" error={errores.edad} ancho="mitad">
-          <Texto
-            type="number"
-            value={d.edad}
-            onChange={(e) => set("edad", Number(e.target.value))}
+          <Numero
+            valor={d.edad}
+            onChange={(v) => set("edad", v as number)}
             error={errores.edad}
           />
         </Campo>
@@ -368,19 +386,17 @@ function PasoCuerpo({ d, set, errores }: Props) {
       />
       <div className={grid}>
         <Campo label="Peso (kg)" error={errores.peso} ancho="mitad">
-          <Texto
-            type="number"
+          <Numero
             step="0.1"
-            value={d.peso}
-            onChange={(e) => set("peso", Number(e.target.value))}
+            valor={d.peso}
+            onChange={(v) => set("peso", v as number)}
             error={errores.peso}
           />
         </Campo>
         <Campo label="Altura (cm)" error={errores.altura} ancho="mitad">
-          <Texto
-            type="number"
-            value={d.altura}
-            onChange={(e) => set("altura", Number(e.target.value))}
+          <Numero
+            valor={d.altura}
+            onChange={(v) => set("altura", v as number)}
             error={errores.altura}
           />
         </Campo>
@@ -390,13 +406,10 @@ function PasoCuerpo({ d, set, errores }: Props) {
           error={errores.grasaCorporal}
           ancho="mitad"
         >
-          <Texto
-            type="number"
+          <Numero
             step="0.1"
-            value={d.grasaCorporal ?? ""}
-            onChange={(e) =>
-              set("grasaCorporal", e.target.value === "" ? undefined : Number(e.target.value))
-            }
+            valor={d.grasaCorporal}
+            onChange={(v) => set("grasaCorporal", v)}
             placeholder="—"
             error={errores.grasaCorporal}
           />
@@ -413,15 +426,17 @@ function PasoCuerpo({ d, set, errores }: Props) {
             <option value="Plicómetro">Plicómetro</option>
           </Selector>
         </Campo>
-        <Campo label="Peso objetivo en kg (opcional)" ancho="mitad">
-          <Texto
-            type="number"
+        <Campo
+          label="Peso objetivo en kg (opcional)"
+          error={errores.pesoObjetivo}
+          ancho="mitad"
+        >
+          <Numero
             step="0.1"
-            value={d.pesoObjetivo ?? ""}
-            onChange={(e) =>
-              set("pesoObjetivo", e.target.value === "" ? undefined : Number(e.target.value))
-            }
+            valor={d.pesoObjetivo}
+            onChange={(v) => set("pesoObjetivo", v)}
             placeholder="—"
+            error={errores.pesoObjetivo}
           />
         </Campo>
       </div>
@@ -460,20 +475,18 @@ function PasoDia({ d, set, errores }: Props) {
           />
         </Campo>
         <Campo label="Horas que dormís por noche" error={errores.horasSueno} ancho="mitad">
-          <Texto
-            type="number"
+          <Numero
             step="0.5"
-            value={d.horasSueno}
-            onChange={(e) => set("horasSueno", Number(e.target.value))}
+            valor={d.horasSueno}
+            onChange={(v) => set("horasSueno", v as number)}
             error={errores.horasSueno}
           />
         </Campo>
         <Campo label="Pasos diarios aproximados" error={errores.pasosDiarios} ancho="mitad">
-          <Texto
-            type="number"
+          <Numero
             step="500"
-            value={d.pasosDiarios}
-            onChange={(e) => set("pasosDiarios", Number(e.target.value))}
+            valor={d.pasosDiarios}
+            onChange={(v) => set("pasosDiarios", v as number)}
             error={errores.pasosDiarios}
           />
         </Campo>
@@ -508,7 +521,7 @@ function PasoDia({ d, set, errores }: Props) {
   );
 }
 
-function PasoDeporte({ d, set }: Props) {
+function PasoDeporte({ d, set, errores }: Props) {
   return (
     <>
       <Titulo
@@ -543,12 +556,12 @@ function PasoDeporte({ d, set }: Props) {
             ]}
           />
         </Campo>
-        <Campo label="Años entrenando" ancho="mitad">
-          <Texto
-            type="number"
+        <Campo label="Años entrenando" error={errores.anosExperiencia} ancho="mitad">
+          <Numero
             step="0.5"
-            value={d.anosExperiencia}
-            onChange={(e) => set("anosExperiencia", Number(e.target.value))}
+            valor={d.anosExperiencia}
+            onChange={(v) => set("anosExperiencia", v as number)}
+            error={errores.anosExperiencia}
           />
         </Campo>
         <Campo label="Objetivo principal">
@@ -578,12 +591,30 @@ function PasoDeporte({ d, set }: Props) {
             ]}
           />
         </Campo>
-        <Campo label="Próxima competencia (opcional)" ancho="mitad">
-          <Texto
-            type="date"
-            value={d.proximoEvento ?? ""}
-            onChange={(e) => set("proximoEvento", e.target.value)}
-          />
+        <Campo
+          label="Próxima competencia (opcional)"
+          ayuda="Si la cargás, el plan suma un protocolo de competencia. Se puede quitar."
+          ancho="mitad"
+        >
+          <div className="flex gap-2">
+            <Texto
+              type="date"
+              value={d.proximoEvento ?? ""}
+              onChange={(e) => set("proximoEvento", e.target.value)}
+            />
+            {d.proximoEvento && (
+              <button
+                type="button"
+                onClick={() => {
+                  set("proximoEvento", "");
+                  set("nombreEvento", "");
+                }}
+                className="shrink-0 border border-line px-4 text-xs tracking-widest text-muted uppercase transition hover:border-accent hover:text-accent"
+              >
+                Quitar
+              </button>
+            )}
+          </div>
         </Campo>
         <Campo label="Nombre del evento (opcional)" ancho="mitad">
           <Texto
@@ -711,27 +742,21 @@ function PasoSemana({ d, set, errores }: Props) {
                         <span className="mb-1 block text-[0.65rem] tracking-widest text-muted uppercase">
                           Minutos
                         </span>
-                        <Texto
-                          type="number"
+                        <Numero
                           step="5"
-                          value={s.duracion}
-                          onChange={(e) => actualizar(idx, { duracion: Number(e.target.value) })}
+                          valor={s.duracion}
+                          onChange={(v) => actualizar(idx, { duracion: v as number })}
                         />
                       </label>
                       <label>
                         <span className="mb-1 block text-[0.65rem] tracking-widest text-muted uppercase">
                           RPE 1-10
                         </span>
-                        <Texto
-                          type="number"
+                        <Numero
                           min={1}
                           max={10}
-                          value={s.rpe}
-                          onChange={(e) =>
-                            actualizar(idx, {
-                              rpe: Math.min(10, Math.max(1, Number(e.target.value))),
-                            })
-                          }
+                          valor={s.rpe}
+                          onChange={(v) => actualizar(idx, { rpe: v as number })}
                         />
                       </label>
                       <button
@@ -958,13 +983,33 @@ function PasoSalud({ d, set }: Props) {
         <Campo label="¿Estás abierto a suplementar?">
           <Opciones
             valor={d.aperturaSuplementos ? "si" : "no"}
-            onChange={(v) => set("aperturaSuplementos", v === "si")}
+            onChange={(v) => {
+              const abierto = v === "si";
+              set("aperturaSuplementos", abierto);
+              if (!abierto) set("usaProteinaPolvo", false);
+            }}
             opciones={[
               { v: "si", t: "Sí" },
               { v: "no", t: "Prefiero sólo comida" },
             ]}
           />
         </Campo>
+
+        {d.aperturaSuplementos && (
+          <Campo
+            label="¿Usás proteína en polvo?"
+            ayuda="Sólo se reparte dentro de tus comidas si respondés que sí. Si no la usás, el plan se arma con comida real y la vas a ver únicamente como sugerencia en la sección de suplementación."
+          >
+            <Opciones
+              valor={d.usaProteinaPolvo ? "si" : "no"}
+              onChange={(v) => set("usaProteinaPolvo", v === "si")}
+              opciones={[
+                { v: "no", t: "No la uso", d: "Armá el plan con comida" },
+                { v: "si", t: "Sí, la uso", d: "Puede entrar en las comidas" },
+              ]}
+            />
+          </Campo>
+        )}
 
         <Campo label="Suplementos que tomás hoy">
           <div className="flex gap-2">

@@ -203,11 +203,15 @@ const ORIGENES_PERMITIDOS: Record<PatronDieta, Origen[]> = {
   vegano: ["vegetal"],
 };
 
+/** Suplementos en polvo: no son comida, y sólo entran si el atleta los usa. */
+const EN_POLVO = ["whey", "prot-vegetal", "dextrosa"];
+
 /** Filtra la despensa según patrón de dieta, restricciones y gustos. */
 export function filtrarAlimentos(
   patron: PatronDieta,
   restricciones: Restriccion[],
-  excluidos: string[] = []
+  excluidos: string[] = [],
+  permitirPolvos = true
 ): Alimento[] {
   const permitidos = ORIGENES_PERMITIDOS[patron];
   const excl = excluidos
@@ -217,6 +221,7 @@ export function filtrarAlimentos(
   return ALIMENTOS.filter((a) => {
     if (!permitidos.includes(a.origen)) return false;
     if (a.contiene.some((c) => restricciones.includes(c))) return false;
+    if (!permitirPolvos && EN_POLVO.includes(a.id)) return false;
     if (excl.some((e) => a.nombre.toLowerCase().includes(e) || a.id === e)) return false;
     return true;
   });

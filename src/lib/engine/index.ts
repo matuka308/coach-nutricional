@@ -24,7 +24,16 @@ const ETIQUETA_CARGA: Record<string, string> = {
 export function generarPlan(i: Intake): Plan {
   const antro = calcularAntropometria(i);
   const energetica = calcularEnergetica(i, antro);
-  const despensa = filtrarAlimentos(i.patronDieta, i.restricciones, i.alimentosExcluidos);
+  // Los polvos entran a la despensa sólo si el atleta los usa. Si no, el plan se
+  // arma con comida y la proteína en polvo queda como sugerencia en la sección
+  // de suplementación, no repartida dentro de las comidas.
+  const usaPolvos = i.aperturaSuplementos && i.usaProteinaPolvo;
+  const despensa = filtrarAlimentos(
+    i.patronDieta,
+    i.restricciones,
+    i.alimentosExcluidos,
+    usaPolvos
+  );
   const alertas: Alerta[] = [];
 
   const ajustePctGlobal =

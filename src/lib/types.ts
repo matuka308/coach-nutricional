@@ -121,6 +121,12 @@ export interface Intake {
   // --- Suplementos y salud
   suplementosActuales: string[];
   aperturaSuplementos: boolean;
+  /**
+   * Si es false, la proteína en polvo no entra en las comidas del plan. No se
+   * asume: un plan que reparte batidos a quien no los toma obliga a comprar algo
+   * que el atleta no pidió.
+   */
+  usaProteinaPolvo: boolean;
   condicionesMedicas: string[];
   medicacion?: string;
   embarazoLactancia?: boolean;

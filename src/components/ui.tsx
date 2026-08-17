@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 export function Campo({
   label,
@@ -37,6 +37,61 @@ export function Texto({
   return (
     <input
       {...props}
+      className={`${baseInput} ${error ? "border-accent" : "border-line"}`}
+    />
+  );
+}
+
+/**
+ * Campo numérico que se puede vaciar.
+ *
+ * Con un input controlado por un número, borrar el contenido produce `Number("")
+ * === 0`, así que el campo se rellena solo con un 0 y hay que borrarlo a mano
+ * antes de escribir. Acá el estado que manda mientras se tipea es el TEXTO; el
+ * número sale sólo cuando lo escrito es un número válido.
+ *
+ * `undefined` significa campo vacío: quien lo use decide si eso es válido o si
+ * la validación tiene que reclamarlo.
+ */
+export function Numero({
+  valor,
+  onChange,
+  error,
+  ...props
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & {
+  valor: number | undefined;
+  onChange: (v: number | undefined) => void;
+  error?: string;
+}) {
+  const comoTexto = (v: number | undefined) =>
+    v === undefined || Number.isNaN(v) ? "" : String(v);
+
+  const [texto, setTexto] = useState(() => comoTexto(valor));
+  const [ultimoValor, setUltimoValor] = useState(valor);
+
+  // Si el valor cambia desde afuera, se refleja. Se ajusta durante el render en
+  // lugar de usar un efecto, que provocaría un render en cascada.
+  if (valor !== ultimoValor) {
+    setUltimoValor(valor);
+    if (Number(texto) !== valor) setTexto(comoTexto(valor));
+  }
+
+  return (
+    <input
+      {...props}
+      type="number"
+      inputMode="decimal"
+      value={texto}
+      onChange={(e) => {
+        const t = e.target.value;
+        setTexto(t);
+        if (t.trim() === "") {
+          onChange(undefined);
+          return;
+        }
+        const n = Number(t);
+        if (!Number.isNaN(n)) onChange(n);
+      }}
       className={`${baseInput} ${error ? "border-accent" : "border-line"}`}
     />
   );

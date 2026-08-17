@@ -25,6 +25,12 @@ export default function Home() {
 
 /* -------------------------------------------------------------------------- */
 
+const SECCIONES = [
+  { href: "#como-funciona", t: "Cómo funciona" },
+  { href: "#metodo", t: "Método" },
+  { href: "#sobre-mi", t: "Sobre mí" },
+];
+
 function Nav() {
   return (
     <header className="fixed top-0 z-50 w-full border-b border-line bg-fondo/90 backdrop-blur">
@@ -40,24 +46,55 @@ function Nav() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-3 sm:gap-5">
           <div className="hidden items-center gap-5 text-xs tracking-widest text-muted uppercase md:flex">
-            <a href="#como-funciona" className="transition hover:text-ink">
-              Cómo funciona
-            </a>
-            <a href="#metodo" className="transition hover:text-ink">
-              Método
-            </a>
-            <a href="#sobre-mi" className="transition hover:text-ink">
-              Sobre mí
-            </a>
+            {SECCIONES.map((s) => (
+              <a key={s.href} href={s.href} className="transition hover:text-ink">
+                {s.t}
+              </a>
+            ))}
           </div>
+
           <Link
             href="/evaluacion"
             className="whitespace-nowrap bg-accent px-3.5 py-2 text-[0.7rem] font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft sm:px-5 sm:text-xs"
           >
             Armar mi plan
           </Link>
+
+          {/*
+            Menú de celular con <details>: funciona sin JavaScript, así que no
+            puede quedar roto si un script falla o tarda en cargar.
+          */}
+          <details className="group relative md:hidden">
+            <summary
+              aria-label="Abrir menú"
+              className="flex h-10 w-10 items-center justify-center border border-line text-muted transition hover:border-ink hover:text-ink"
+            >
+              <span aria-hidden className="text-lg leading-none group-open:hidden">
+                ≡
+              </span>
+              <span aria-hidden className="hidden text-lg leading-none group-open:block">
+                ✕
+              </span>
+            </summary>
+            {/*
+              El ocultamiento va explícito con `hidden`: un <details> cerrado no
+              esconde a los hijos posicionados en absoluto, así que sin esto el
+              panel queda visible todo el tiempo.
+            */}
+            <div className="absolute right-0 z-50 mt-2 hidden w-56 border border-line bg-surface shadow-xl group-open:block">
+              {SECCIONES.map((s) => (
+                <a
+                  key={s.href}
+                  href={s.href}
+                  className="block border-b border-line px-4 py-3.5 text-xs tracking-widest text-muted uppercase transition last:border-0 hover:bg-surface2 hover:text-ink"
+                >
+                  {s.t}
+                </a>
+              ))}
+            </div>
+          </details>
         </div>
       </nav>
     </header>

@@ -54,6 +54,7 @@ const intake: Intake = {
   experienciaGeles: true,
   suplementosActuales: ["creatina"],
   aperturaSuplementos: true,
+  usaProteinaPolvo: false,
   condicionesMedicas: [],
 };
 

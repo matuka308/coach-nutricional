@@ -57,6 +57,7 @@ const base: Intake = {
   experienciaGeles: true,
   suplementosActuales: [],
   aperturaSuplementos: true,
+  usaProteinaPolvo: true,
   condicionesMedicas: [],
 };
 
@@ -140,6 +141,27 @@ const casos: { nombre: string; intake: Intake }[] = [
       deporte: "hibrido",
     },
   },
+  {
+    nombre: "No usa proteína en polvo · sólo comida real",
+    intake: { ...base, aperturaSuplementos: true, usaProteinaPolvo: false },
+  },
+  {
+    nombre: "Vegano que no usa polvos · el caso más exigente",
+    intake: {
+      ...base,
+      patronDieta: "vegano",
+      aperturaSuplementos: false,
+      usaProteinaPolvo: false,
+      objetivo: "ganar-musculo",
+    },
+  },
+];
+
+/** Suplementos en polvo: no deben aparecer en las comidas si el atleta no los usa. */
+const POLVOS = [
+  "Proteína de suero (whey)",
+  "Proteína vegetal (arveja + arroz)",
+  "Dextrosa o maltodextrina",
 ];
 
 const desvio = (real: number, obj: number) =>
@@ -188,6 +210,22 @@ for (const c of casos) {
     );
   } else {
     console.log("  ✓ Restricciones alimentarias respetadas");
+  }
+
+  // Si el atleta no usa proteína en polvo, no puede aparecer repartida en las
+  // comidas. Obligarlo a comprar un suplemento que no pidió es pasarse de la
+  // raya.
+  if (!(c.intake.aperturaSuplementos && c.intake.usaProteinaPolvo)) {
+    const colados = new Set<string>();
+    for (const d of p.dias)
+      for (const m of d.comidas)
+        for (const a of m.alimentos) if (POLVOS.includes(a.nombre)) colados.add(a.nombre);
+    if (colados.size > 0) {
+      fallos++;
+      console.log(`  ✗ POLVOS EN LAS COMIDAS SIN CONSENTIMIENTO: ${[...colados].join(", ")}`);
+    } else {
+      console.log("  ✓ Sin proteína en polvo en las comidas");
+    }
   }
 
   // Ninguna comida puede repetir familia: avena común y avena sin gluten en el
