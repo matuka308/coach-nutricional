@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Aviso } from "@/components/ui";
 import { COACH } from "@/lib/coach";
 import type { DiaPlan, Plan } from "@/lib/types";
@@ -38,6 +38,23 @@ export default function PaginaPlan() {
   }, [crudo]);
 
   const cargando = !hidratado;
+
+  // El botón de envío por email sólo aparece si el servidor tiene credenciales
+  // cargadas. Un botón que falla es peor que un botón que no está, y así el día
+  // que se configure Resend aparece solo, sin tocar código.
+  const [emailHabilitado, setEmailHabilitado] = useState(false);
+  useEffect(() => {
+    let vigente = true;
+    fetch("/api/estado")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (vigente && d?.emailHabilitado) setEmailHabilitado(true);
+      })
+      .catch(() => {});
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   const enviar = async () => {
     if (!plan) return;
@@ -79,7 +96,7 @@ export default function PaginaPlan() {
         </p>
         <Link
           href="/evaluacion"
-          className="bg-accent px-8 py-3.5 text-sm font-bold tracking-widest text-base uppercase transition hover:bg-accent-soft"
+          className="bg-accent px-8 py-3.5 text-sm font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft"
         >
           Ir a la evaluación
         </Link>
@@ -92,10 +109,10 @@ export default function PaginaPlan() {
 
   return (
     <div className="min-h-screen">
-      <header className="no-print sticky top-0 z-40 border-b border-line bg-base/95 backdrop-blur">
+      <header className="no-print sticky top-0 z-40 border-b border-line bg-fondo/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5">
           <Link href="/" className="flex items-center gap-2.5 whitespace-nowrap">
-            <span className="grid h-8 w-8 place-items-center bg-accent text-base display text-sm">
+            <span className="grid h-8 w-8 place-items-center bg-accent text-fondo display text-sm">
               MG
             </span>
             <span className="hidden text-xs tracking-widest text-muted uppercase sm:block">
@@ -103,22 +120,24 @@ export default function PaginaPlan() {
             </span>
           </Link>
           <div className="flex gap-2">
+            {emailHabilitado && (
+              <button
+                onClick={enviar}
+                disabled={envio === "enviando" || envio === "ok"}
+                className="border border-line px-4 py-2 text-[0.7rem] font-bold tracking-widest text-muted uppercase transition hover:border-ink hover:text-ink disabled:opacity-50"
+              >
+                {envio === "enviando"
+                  ? "Enviando…"
+                  : envio === "ok"
+                    ? "Enviado ✓"
+                    : "Enviar por email"}
+              </button>
+            )}
             <button
               onClick={() => window.print()}
-              className="border border-line px-4 py-2 text-[0.7rem] font-bold tracking-widest text-muted uppercase transition hover:border-ink hover:text-ink"
+              className="bg-accent px-4 py-2 text-[0.7rem] font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft"
             >
-              Imprimir / PDF
-            </button>
-            <button
-              onClick={enviar}
-              disabled={envio === "enviando" || envio === "ok"}
-              className="bg-accent px-4 py-2 text-[0.7rem] font-bold tracking-widest text-base uppercase transition hover:bg-accent-soft disabled:opacity-50"
-            >
-              {envio === "enviando"
-                ? "Enviando…"
-                : envio === "ok"
-                  ? "Enviado ✓"
-                  : "Enviar por email"}
+              Descargar PDF
             </button>
           </div>
         </div>
@@ -142,6 +161,15 @@ export default function PaginaPlan() {
           </p>
           <p className="mt-6 max-w-3xl leading-relaxed text-muted">
             {plan.estrategia.resumen}
+          </p>
+
+          <p className="no-print mt-6 border border-line bg-surface p-4 text-xs leading-relaxed text-muted">
+            <span className="text-ink">Guardá tu plan antes de cerrar esta página.</span>{" "}
+            Con <span className="text-accent">Descargar PDF</span> se abre el
+            diálogo de impresión: elegí «Guardar como PDF» como destino y quedan
+            los siete días completos en un archivo. El plan vive sólo en esta
+            pestaña, así que si la cerrás sin guardarlo hay que volver a completar
+            la evaluación.
           </p>
         </div>
 
@@ -209,7 +237,7 @@ export default function PaginaPlan() {
                 onClick={() => setDiaActivo(k)}
                 className={`border px-3 py-2 text-xs tracking-widest uppercase transition ${
                   k === diaActivo
-                    ? "border-accent bg-accent text-base"
+                    ? "border-accent bg-accent text-fondo"
                     : "border-line bg-surface text-muted hover:border-muted"
                 }`}
               >
@@ -244,7 +272,7 @@ export default function PaginaPlan() {
           </p>
           <div className="space-y-px bg-line">
             {plan.suplementos.map((s, k) => (
-              <div key={k} className="bg-base py-5">
+              <div key={k} className="bg-fondo py-5">
                 <div className="mb-2 flex flex-wrap items-baseline gap-3">
                   <span
                     className={`numeric border px-2 py-0.5 text-xs ${
@@ -283,7 +311,7 @@ export default function PaginaPlan() {
         <Seccion titulo="Hidratación">
           <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
             {plan.hidratacion.map((h, k) => (
-              <div key={k} className="bg-base p-5">
+              <div key={k} className="bg-fondo p-5">
                 <h3 className="mb-2 text-xs font-bold tracking-widest text-accent uppercase">
                   {h.titulo}
                 </h3>
@@ -297,7 +325,7 @@ export default function PaginaPlan() {
         <Seccion titulo="Recuperación">
           <div className="space-y-px bg-line">
             {plan.recuperacion.map((r, k) => (
-              <div key={k} className="bg-base py-5">
+              <div key={k} className="bg-fondo py-5">
                 <h3 className="mb-2 font-bold">{r.titulo}</h3>
                 <p className="mb-2 text-sm leading-relaxed text-ink">{r.detalle}</p>
                 <p className="text-sm leading-relaxed text-muted">
@@ -316,7 +344,7 @@ export default function PaginaPlan() {
           >
             <div className="space-y-px bg-line">
               {plan.competencia.map((c, k) => (
-                <div key={k} className="bg-base py-5">
+                <div key={k} className="bg-fondo py-5">
                   <h3 className="mb-2 text-xs font-bold tracking-widest text-accent uppercase">
                     {c.titulo}
                   </h3>
@@ -404,7 +432,7 @@ function Dato({
   destacado?: boolean;
 }) {
   return (
-    <div className={`p-4 ${destacado ? "bg-accent/10" : "bg-base"}`}>
+    <div className={`p-4 ${destacado ? "bg-accent/10" : "bg-fondo"}`}>
       <div className="numeric mb-1 text-2xl text-ink">
         {v}
         {u && <span className="ml-1 text-xs text-muted">{u}</span>}
@@ -454,7 +482,7 @@ function VistaDia({ dia, peso }: { dia: DiaPlan; peso: number }) {
         ).map(([l, obj, real, gk]) => {
           const desvia = obj > 0 && Math.abs(real - obj) / obj > 0.08;
           return (
-            <div key={l} className="bg-base p-4">
+            <div key={l} className="bg-fondo p-4">
               <div className="numeric text-xl text-ink">{obj} g</div>
               <div className="numeric text-xs text-accent">{gk} g/kg</div>
               <div className="mt-1 text-[0.7rem] tracking-wide text-muted uppercase">{l}</div>
@@ -632,7 +660,7 @@ function BloquePeri({
   porque: string;
 }) {
   return (
-    <div className="bg-base py-4">
+    <div className="bg-fondo py-4">
       <div className="mb-1.5 flex flex-wrap items-baseline gap-3">
         <span className="text-xs font-bold tracking-widest text-accent uppercase">
           {etiqueta}

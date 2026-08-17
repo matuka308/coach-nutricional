@@ -116,7 +116,10 @@ export default function Evaluacion() {
     const e: Record<string, string> = {};
     if (p === 0) {
       if (d.nombre.trim().length < 2) e.nombre = "Escribí tu nombre.";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.email = "Necesito un email válido para enviarte el plan.";
+      // El email es opcional mientras el plan se entregue en PDF, pero si lo
+      // cargan tiene que estar bien escrito.
+      if (d.email.trim() !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))
+        e.email = "Ese email no parece válido. Podés dejarlo vacío si preferís.";
       if (d.edad < 12 || d.edad > 90) e.edad = "Ingresá una edad entre 12 y 90.";
     }
     if (p === 1) {
@@ -184,10 +187,10 @@ export default function Evaluacion() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-line bg-base/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-fondo/95 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-3.5">
           <Link href="/" className="flex items-center gap-2.5 whitespace-nowrap">
-            <span className="grid h-8 w-8 place-items-center bg-accent text-base display text-sm">
+            <span className="grid h-8 w-8 place-items-center bg-accent text-fondo display text-sm">
               MG
             </span>
             <span className="hidden text-xs tracking-widest text-muted uppercase sm:block">
@@ -247,7 +250,7 @@ export default function Evaluacion() {
             <button
               type="submit"
               disabled={enviando}
-              className="bg-accent px-8 py-3.5 text-sm font-bold tracking-widest text-base uppercase transition hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+              className="bg-accent px-8 py-3.5 text-sm font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
             >
               {enviando
                 ? "Calculando…"
@@ -295,7 +298,7 @@ function PasoVos({ d, set, errores }: Props) {
     <>
       <Titulo
         t="Empecemos por vos"
-        s="Necesito tu email para enviarte el plan una vez generado. No se comparte con nadie."
+        s="Tus datos no salen de tu navegador: el plan se calcula acá mismo y se descarga en PDF al terminar. No se guarda en ningún servidor ni se comparte con nadie."
       />
       <div className={grid}>
         <Campo label="Nombre y apellido" error={errores.nombre}>
@@ -307,13 +310,15 @@ function PasoVos({ d, set, errores }: Props) {
             autoComplete="name"
           />
         </Campo>
-        <Campo label="Email" error={errores.email}>
+        <Campo
+          label="Email (opcional)"
+          ayuda="Hoy el plan se descarga en PDF, así que no hace falta. Queda registrado en el encabezado del plan para que sepas de quién es."
+        >
           <Texto
             type="email"
             value={d.email}
             onChange={(e) => set("email", e.target.value)}
             placeholder="tu@email.com"
-            error={errores.email}
             autoComplete="email"
           />
         </Campo>
@@ -648,7 +653,7 @@ function PasoSemana({ d, set, errores }: Props) {
           const abierto = diaAbierto === dia;
 
           return (
-            <div key={nombre} className="bg-base">
+            <div key={nombre} className="bg-fondo">
               <button
                 type="button"
                 onClick={() => setDiaAbierto(abierto ? null : dia)}

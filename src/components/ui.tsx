@@ -135,7 +135,7 @@ export function Escala({
             onClick={() => onChange(n)}
             className={`numeric h-10 w-10 border text-sm transition ${
               valor === n
-                ? "border-accent bg-accent text-base"
+                ? "border-accent bg-accent text-fondo"
                 : "border-line bg-surface text-muted hover:border-muted"
             }`}
           >

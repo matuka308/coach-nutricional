@@ -27,10 +27,10 @@ export default function Home() {
 
 function Nav() {
   return (
-    <header className="fixed top-0 z-50 w-full border-b border-line bg-base/90 backdrop-blur">
+    <header className="fixed top-0 z-50 w-full border-b border-line bg-fondo/90 backdrop-blur">
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
         <Link href="/" className="flex items-center gap-2.5 whitespace-nowrap">
-          <span className="grid h-8 w-8 shrink-0 place-items-center bg-accent text-base display text-sm">
+          <span className="grid h-8 w-8 shrink-0 place-items-center bg-accent text-fondo display text-sm">
             MG
           </span>
           <span className="hidden text-[0.7rem] leading-tight tracking-widest text-muted uppercase sm:block">
@@ -54,7 +54,7 @@ function Nav() {
           </div>
           <Link
             href="/evaluacion"
-            className="whitespace-nowrap bg-accent px-3.5 py-2 text-[0.7rem] font-bold tracking-widest text-base uppercase transition hover:bg-accent-soft sm:px-5 sm:text-xs"
+            className="whitespace-nowrap bg-accent px-3.5 py-2 text-[0.7rem] font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft sm:px-5 sm:text-xs"
           >
             Armar mi plan
           </Link>
@@ -103,7 +103,7 @@ function Hero() {
         <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
           <Link
             href="/evaluacion"
-            className="bg-accent px-8 py-4 text-center text-sm font-bold tracking-widest text-base uppercase transition hover:bg-accent-soft"
+            className="bg-accent px-8 py-4 text-center text-sm font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft"
           >
             Empezar la evaluación
           </Link>
@@ -118,7 +118,8 @@ function Hero() {
         </div>
 
         <p className="mt-5 text-xs text-muted">
-          La evaluación toma entre 5 y 8 minutos. Recibís el plan por email.
+          La evaluación toma entre 5 y 8 minutos. El plan aparece en pantalla al
+          terminar y lo descargás en PDF.
         </p>
       </div>
     </section>
@@ -209,7 +210,7 @@ function ParaQuien() {
 
         <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
           {PERFILES.map((p) => (
-            <div key={p.t} className="bg-base p-7">
+            <div key={p.t} className="bg-fondo p-7">
               <h3 className="display mb-3 text-2xl text-accent">{p.t}</h3>
               <p className="text-sm leading-relaxed text-muted">{p.d}</p>
             </div>
@@ -253,8 +254,8 @@ const PASOS = [
     d: "Se estima tu gasto real día por día, se revisa que tu disponibilidad energética sea segura, y se reparten proteína, hidratos y grasas en cada comida según la carga de ese día y el horario de tu sesión.",
   },
   {
-    t: "Lo recibís por email",
-    d: "Los siete días completos con gramos exactos, la estrategia antes / durante / después de entrenar, hidratación, suplementación priorizada por evidencia, recuperación y qué monitorear para ajustar.",
+    t: "Lo descargás en PDF",
+    d: "Los siete días completos con gramos exactos, la estrategia antes / durante / después de entrenar, hidratación, suplementación priorizada por evidencia, recuperación y qué monitorear para ajustar. Queda en tu teléfono para consultarlo en el supermercado o en la cocina.",
   },
 ];
 
@@ -267,7 +268,7 @@ function ComoFunciona() {
           {PASOS.map((p, i) => (
             <div
               key={p.t}
-              className="flex flex-col gap-4 bg-base py-8 sm:flex-row sm:gap-10"
+              className="flex flex-col gap-4 bg-fondo py-8 sm:flex-row sm:gap-10"
             >
               <div className="numeric shrink-0 text-4xl text-accent sm:w-24 sm:text-5xl">
                 0{i + 1}
@@ -383,7 +384,7 @@ function Metodo() {
 
         <div className="grid grid-cols-1 gap-px bg-line md:grid-cols-2">
           {IDEAS.map((x) => (
-            <div key={x.t} className="bg-base p-7">
+            <div key={x.t} className="bg-fondo p-7">
               <h3 className="mb-3 text-sm font-bold tracking-widest text-accent uppercase">
                 {x.t}
               </h3>
@@ -563,7 +564,7 @@ function CtaFinal() {
         </p>
         <Link
           href="/evaluacion"
-          className="inline-block bg-accent px-10 py-4.5 text-sm font-bold tracking-widest text-base uppercase transition hover:bg-accent-soft"
+          className="inline-block bg-accent px-10 py-4.5 text-sm font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft"
         >
           Empezar la evaluación
         </Link>

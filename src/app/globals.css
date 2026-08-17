@@ -1,7 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-base: #0a0b0c;
+  /*
+   * OJO con los nombres de los tokens de color: Tailwind ya define utilidades
+   * `text-*` para tamaño de fuente (text-sm, text-base, text-lg...). Si acá se
+   * declara un color llamado `base`, `text-base` pasa a ser ambiguo y Tailwind
+   * lo resuelve como COLOR, no como tamaño. El efecto es invisible en pantallas
+   * chicas y brutal a partir de 640 px: cualquier `sm:text-base` pinta el texto
+   * del color del fondo y lo hace desaparecer. Por eso este token se llama
+   * `fondo` y no `base`.
+   */
+  --color-fondo: #0a0b0c;
   --color-surface: #141719;
   --color-surface2: #1c2023;
   --color-line: #2a2f33;
@@ -36,7 +45,7 @@ html {
 }
 
 body {
-  background: var(--color-base);
+  background: var(--color-fondo);
   color: var(--color-ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
