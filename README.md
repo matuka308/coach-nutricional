@@ -4,6 +4,10 @@ Aplicación web que toma los datos completos de un deportista y genera un plan d
 alimentación semanal periodizado, con gramos exactos por alimento y la
 justificación de cada número. Enfocada en CrossFit, Hyrox y deportes híbridos.
 
+**En producción:** https://coach-nutricional-matuka.vercel.app
+
+Cada `git push` a `main` redespliega automáticamente.
+
 ---
 
 ## Cómo correrla
