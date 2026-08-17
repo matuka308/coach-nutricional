@@ -46,6 +46,13 @@ export interface Alimento {
   contiene: Restriccion[];
   /** momentos del día en los que encaja culturalmente */
   momentos: Momento[];
+  /**
+   * Agrupa variantes del mismo alimento. Sin esto, avena común y avena sin
+   * gluten son dos ids distintos y pueden caer juntas en el mismo plato, que en
+   * la mesa es la misma cosa dos veces. Por defecto cada alimento es su propia
+   * familia.
+   */
+  familia?: string;
   /** meses en estación en Argentina; vacío = todo el año */
   temporada?: number[];
   /** referencia de medida casera y su peso */
@@ -100,16 +107,16 @@ export const ALIMENTOS: Alimento[] = [
   // ------------------------------------------------- PROTEÍNAS · HUEVO Y LÁCTEOS
   { id: "huevo", nombre: "Huevo entero", categoria: "proteina", origen: "huevo", kcal: 143, p: 12.6, c: 0.7, g: 9.5, fibra: 0, contiene: ["huevo"], momentos: ["desayuno", "principal"], maxPorcion: 220, medida: { gramos: 55, texto: "1 huevo mediano" }, peri: false, costo: 1, prep: 8 },
   { id: "clara", nombre: "Clara de huevo", categoria: "proteina", origen: "huevo", kcal: 52, p: 10.9, c: 0.7, g: 0.2, fibra: 0, contiene: ["huevo"], momentos: ["desayuno"], maxPorcion: 200, medida: { gramos: 33, texto: "1 clara" }, peri: true, costo: 1, prep: 6 },
-  { id: "yogur-griego", nombre: "Yogur griego natural sin azúcar", categoria: "proteina", origen: "lacteo", kcal: 59, p: 10.0, c: 3.6, g: 0.4, fibra: 0, contiene: ["lactosa"], momentos: DESAYUNO_COLACION, maxPorcion: 350, medida: { gramos: 170, texto: "1 pote" }, peri: true, costo: 2, prep: 0 },
-  { id: "yogur-natural", nombre: "Yogur natural entero", categoria: "proteina", origen: "lacteo", kcal: 61, p: 3.5, c: 4.7, g: 3.3, fibra: 0, contiene: ["lactosa"], momentos: DESAYUNO_COLACION, maxPorcion: 350, medida: { gramos: 190, texto: "1 pote" }, peri: false, costo: 1, prep: 0 },
+  { id: "yogur-griego", nombre: "Yogur griego natural sin azúcar", categoria: "proteina", origen: "lacteo", kcal: 59, p: 10.0, c: 3.6, g: 0.4, fibra: 0, contiene: ["lactosa"], momentos: DESAYUNO_COLACION, maxPorcion: 350, familia: "yogur", medida: { gramos: 170, texto: "1 pote" }, peri: true, costo: 2, prep: 0 },
+  { id: "yogur-natural", nombre: "Yogur natural entero", categoria: "proteina", origen: "lacteo", kcal: 61, p: 3.5, c: 4.7, g: 3.3, fibra: 0, contiene: ["lactosa"], momentos: DESAYUNO_COLACION, maxPorcion: 350, familia: "yogur", medida: { gramos: 190, texto: "1 pote" }, peri: false, costo: 1, prep: 0 },
   { id: "ricota", nombre: "Ricota descremada", categoria: "proteina", origen: "lacteo", kcal: 98, p: 11.1, c: 3.4, g: 4.3, fibra: 0, contiene: ["lactosa"], momentos: TODO_EL_DIA, maxPorcion: 200, medida: { gramos: 100, texto: "4 cucharadas" }, peri: false, costo: 1, prep: 0 },
   { id: "queso-untable", nombre: "Queso untable descremado", categoria: "proteina", origen: "lacteo", kcal: 130, p: 11.0, c: 4.0, g: 7.5, fibra: 0, contiene: ["lactosa"], momentos: DESAYUNO_COLACION, maxPorcion: 60, medida: { gramos: 30, texto: "2 cucharadas" }, peri: false, costo: 1, prep: 0 },
   { id: "queso-cremoso", nombre: "Queso cremoso o port salut light", categoria: "proteina", origen: "lacteo", kcal: 250, p: 24.0, c: 2.0, g: 16.0, fibra: 0, contiene: ["lactosa"], momentos: TODO_EL_DIA, maxPorcion: 80, medida: { gramos: 30, texto: "1 feta gruesa" }, peri: false, costo: 2, prep: 0 },
   { id: "leche-desc", nombre: "Leche descremada", categoria: "bebida", origen: "lacteo", kcal: 35, p: 3.4, c: 5.0, g: 0.1, fibra: 0, contiene: ["lactosa"], momentos: DESAYUNO_COLACION, maxPorcion: 400, medida: { gramos: 200, texto: "1 taza" }, peri: true, costo: 1, prep: 0 },
-  { id: "whey", nombre: "Proteína de suero (whey)", categoria: "proteina", origen: "lacteo", kcal: 380, p: 78.0, c: 8.0, g: 5.0, fibra: 0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 60, medida: { gramos: 30, texto: "1 scoop" }, peri: true, costo: 2, prep: 1 },
+  { id: "whey", nombre: "Proteína de suero (whey)", categoria: "proteina", origen: "lacteo", kcal: 380, p: 78.0, c: 8.0, g: 5.0, fibra: 0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 60, familia: "polvo", medida: { gramos: 30, texto: "1 scoop" }, peri: true, costo: 2, prep: 1 },
 
   // ------------------------------------------------- PROTEÍNAS · VEGETALES
-  { id: "prot-vegetal", nombre: "Proteína vegetal (arveja + arroz)", categoria: "proteina", origen: "vegetal", kcal: 370, p: 75.0, c: 8.0, g: 4.0, fibra: 2.0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 60, medida: { gramos: 30, texto: "1 scoop" }, peri: true, costo: 2, prep: 1 },
+  { id: "prot-vegetal", nombre: "Proteína vegetal (arveja + arroz)", categoria: "proteina", origen: "vegetal", kcal: 370, p: 75.0, c: 8.0, g: 4.0, fibra: 2.0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 60, familia: "polvo", medida: { gramos: 30, texto: "1 scoop" }, peri: true, costo: 2, prep: 1 },
   { id: "lentejas", nombre: "Lentejas (secas)", categoria: "proteina", origen: "vegetal", kcal: 352, p: 24.6, c: 63.4, g: 1.1, fibra: 10.7, contiene: ["alto-fodmap"], momentos: PRINCIPAL, temporada: [...OTONO, ...INVIERNO], medida: { gramos: 80, texto: "1/2 taza seca" }, peri: false, costo: 1, prep: 35 },
   { id: "porotos", nombre: "Porotos (secos)", categoria: "proteina", origen: "vegetal", kcal: 341, p: 21.6, c: 62.4, g: 1.4, fibra: 15.5, contiene: ["alto-fodmap"], momentos: PRINCIPAL, temporada: [...OTONO, ...INVIERNO], medida: { gramos: 80, texto: "1/2 taza seca" }, peri: false, costo: 1, prep: 45 },
   { id: "garbanzos", nombre: "Garbanzos (secos)", categoria: "proteina", origen: "vegetal", kcal: 364, p: 19.3, c: 60.7, g: 6.0, fibra: 10.6, contiene: ["alto-fodmap"], momentos: PRINCIPAL, medida: { gramos: 80, texto: "1/2 taza seca" }, peri: false, costo: 1, prep: 45 },
@@ -119,20 +126,20 @@ export const ALIMENTOS: Alimento[] = [
   { id: "seitan", nombre: "Seitán", categoria: "proteina", origen: "vegetal", kcal: 141, p: 25.0, c: 14.0, g: 1.9, fibra: 0.6, contiene: ["gluten"], momentos: PRINCIPAL, medida: { gramos: 120, texto: "1 porción" }, peri: false, costo: 2, prep: 10 },
 
   // -------------------------------------------------------- CARBOHIDRATOS
-  { id: "arroz-blanco", nombre: "Arroz blanco (seco)", categoria: "carbo", origen: "vegetal", kcal: 360, p: 6.6, c: 79.3, g: 0.6, fibra: 1.3, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, medida: { gramos: 70, texto: "1/3 taza seca" }, peri: true, costo: 1, prep: 18 },
-  { id: "arroz-integral", nombre: "Arroz integral (seco)", categoria: "carbo", origen: "vegetal", kcal: 362, p: 7.5, c: 76.2, g: 2.7, fibra: 3.5, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, medida: { gramos: 70, texto: "1/3 taza seca" }, peri: false, costo: 1, prep: 35 },
-  { id: "fideos", nombre: "Fideos secos", categoria: "carbo", origen: "vegetal", kcal: 371, p: 13.0, c: 74.7, g: 1.5, fibra: 3.2, contiene: ["gluten", "alto-fodmap"], momentos: PRINCIPAL, maxPorcion: 150, medida: { gramos: 80, texto: "1 plato seco" }, peri: true, costo: 1, prep: 12 },
-  { id: "fideos-sg", nombre: "Fideos de arroz o maíz sin gluten (secos)", categoria: "carbo", origen: "vegetal", kcal: 364, p: 6.0, c: 80.0, g: 1.4, fibra: 1.8, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, medida: { gramos: 80, texto: "1 plato seco" }, peri: true, costo: 2, prep: 10 },
+  { id: "arroz-blanco", nombre: "Arroz blanco (seco)", categoria: "carbo", origen: "vegetal", kcal: 360, p: 6.6, c: 79.3, g: 0.6, fibra: 1.3, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, familia: "arroz", medida: { gramos: 70, texto: "1/3 taza seca" }, peri: true, costo: 1, prep: 18 },
+  { id: "arroz-integral", nombre: "Arroz integral (seco)", categoria: "carbo", origen: "vegetal", kcal: 362, p: 7.5, c: 76.2, g: 2.7, fibra: 3.5, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, familia: "arroz", medida: { gramos: 70, texto: "1/3 taza seca" }, peri: false, costo: 1, prep: 35 },
+  { id: "fideos", nombre: "Fideos secos", categoria: "carbo", origen: "vegetal", kcal: 371, p: 13.0, c: 74.7, g: 1.5, fibra: 3.2, contiene: ["gluten", "alto-fodmap"], momentos: PRINCIPAL, maxPorcion: 150, familia: "fideos", medida: { gramos: 80, texto: "1 plato seco" }, peri: true, costo: 1, prep: 12 },
+  { id: "fideos-sg", nombre: "Fideos de arroz o maíz sin gluten (secos)", categoria: "carbo", origen: "vegetal", kcal: 364, p: 6.0, c: 80.0, g: 1.4, fibra: 1.8, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, familia: "fideos", medida: { gramos: 80, texto: "1 plato seco" }, peri: true, costo: 2, prep: 10 },
   { id: "papa", nombre: "Papa (cruda, pelada)", categoria: "carbo", origen: "vegetal", kcal: 77, p: 2.0, c: 17.5, g: 0.1, fibra: 2.2, contiene: [], momentos: PRINCIPAL, medida: { gramos: 180, texto: "1 papa mediana" }, peri: true, costo: 1, prep: 25 },
   { id: "batata", nombre: "Batata (cruda, pelada)", categoria: "carbo", origen: "vegetal", kcal: 86, p: 1.6, c: 20.1, g: 0.1, fibra: 3.0, contiene: [], momentos: PRINCIPAL, temporada: [...OTONO, ...INVIERNO], medida: { gramos: 180, texto: "1 batata mediana" }, peri: true, costo: 1, prep: 30 },
   { id: "polenta", nombre: "Polenta (seca)", categoria: "carbo", origen: "vegetal", kcal: 362, p: 8.1, c: 79.0, g: 1.6, fibra: 3.9, contiene: [], momentos: PRINCIPAL, temporada: [...OTONO, ...INVIERNO], maxPorcion: 120, medida: { gramos: 60, texto: "1/2 taza seca" }, peri: true, costo: 1, prep: 8 },
-  { id: "avena", nombre: "Avena arrollada (cruda)", categoria: "carbo", origen: "vegetal", kcal: 389, p: 16.9, c: 66.3, g: 6.9, fibra: 10.6, contiene: ["gluten"], momentos: DESAYUNO_COLACION, maxPorcion: 100, medida: { gramos: 40, texto: "4 cucharadas" }, peri: false, costo: 1, prep: 5 },
-  { id: "avena-sg", nombre: "Avena arrollada sin gluten certificada (cruda)", categoria: "carbo", origen: "vegetal", kcal: 389, p: 16.9, c: 66.3, g: 6.9, fibra: 10.6, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 100, medida: { gramos: 40, texto: "4 cucharadas" }, peri: false, costo: 2, prep: 5 },
-  { id: "pan-frances", nombre: "Pan francés o flauta", categoria: "carbo", origen: "vegetal", kcal: 277, p: 8.5, c: 55.0, g: 2.2, fibra: 2.5, contiene: ["gluten", "alto-fodmap"], momentos: DESAYUNO_COLACION, maxPorcion: 120, medida: { gramos: 50, texto: "1 rodaja gruesa" }, peri: true, costo: 1, prep: 0 },
-  { id: "pan-integral", nombre: "Pan integral", categoria: "carbo", origen: "vegetal", kcal: 247, p: 13.0, c: 41.3, g: 3.4, fibra: 7.0, contiene: ["gluten", "alto-fodmap"], momentos: DESAYUNO_COLACION, maxPorcion: 120, medida: { gramos: 30, texto: "1 rebanada" }, peri: false, costo: 2, prep: 0 },
-  { id: "pan-sg", nombre: "Pan sin gluten", categoria: "carbo", origen: "vegetal", kcal: 265, p: 5.0, c: 47.0, g: 5.5, fibra: 3.5, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 120, medida: { gramos: 30, texto: "1 rebanada" }, peri: false, costo: 3, prep: 0 },
-  { id: "galletas-agua", nombre: "Galletitas de agua", categoria: "carbo", origen: "vegetal", kcal: 411, p: 10.0, c: 72.0, g: 9.0, fibra: 2.8, contiene: ["gluten"], momentos: DESAYUNO_COLACION, maxPorcion: 60, medida: { gramos: 8, texto: "1 galletita" }, peri: false, costo: 1, prep: 0 },
-  { id: "galletas-arroz", nombre: "Galletas de arroz", categoria: "carbo", origen: "vegetal", kcal: 387, p: 8.0, c: 81.5, g: 3.0, fibra: 3.0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 60, medida: { gramos: 9, texto: "1 galleta" }, peri: true, costo: 2, prep: 0 },
+  { id: "avena", nombre: "Avena arrollada (cruda)", categoria: "carbo", origen: "vegetal", kcal: 389, p: 16.9, c: 66.3, g: 6.9, fibra: 10.6, contiene: ["gluten"], momentos: DESAYUNO_COLACION, maxPorcion: 100, familia: "avena", medida: { gramos: 40, texto: "4 cucharadas" }, peri: false, costo: 1, prep: 5 },
+  { id: "avena-sg", nombre: "Avena arrollada sin gluten certificada (cruda)", categoria: "carbo", origen: "vegetal", kcal: 389, p: 16.9, c: 66.3, g: 6.9, fibra: 10.6, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 100, familia: "avena", medida: { gramos: 40, texto: "4 cucharadas" }, peri: false, costo: 2, prep: 5 },
+  { id: "pan-frances", nombre: "Pan francés o flauta", categoria: "carbo", origen: "vegetal", kcal: 277, p: 8.5, c: 55.0, g: 2.2, fibra: 2.5, contiene: ["gluten", "alto-fodmap"], momentos: DESAYUNO_COLACION, maxPorcion: 120, familia: "pan", medida: { gramos: 50, texto: "1 rodaja gruesa" }, peri: true, costo: 1, prep: 0 },
+  { id: "pan-integral", nombre: "Pan integral", categoria: "carbo", origen: "vegetal", kcal: 247, p: 13.0, c: 41.3, g: 3.4, fibra: 7.0, contiene: ["gluten", "alto-fodmap"], momentos: DESAYUNO_COLACION, maxPorcion: 120, familia: "pan", medida: { gramos: 30, texto: "1 rebanada" }, peri: false, costo: 2, prep: 0 },
+  { id: "pan-sg", nombre: "Pan sin gluten", categoria: "carbo", origen: "vegetal", kcal: 265, p: 5.0, c: 47.0, g: 5.5, fibra: 3.5, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 120, familia: "pan", medida: { gramos: 30, texto: "1 rebanada" }, peri: false, costo: 3, prep: 0 },
+  { id: "galletas-agua", nombre: "Galletitas de agua", categoria: "carbo", origen: "vegetal", kcal: 411, p: 10.0, c: 72.0, g: 9.0, fibra: 2.8, contiene: ["gluten"], momentos: DESAYUNO_COLACION, maxPorcion: 60, familia: "galletas", medida: { gramos: 8, texto: "1 galletita" }, peri: false, costo: 1, prep: 0 },
+  { id: "galletas-arroz", nombre: "Galletas de arroz", categoria: "carbo", origen: "vegetal", kcal: 387, p: 8.0, c: 81.5, g: 3.0, fibra: 3.0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 60, familia: "galletas", medida: { gramos: 9, texto: "1 galleta" }, peri: true, costo: 2, prep: 0 },
   { id: "quinoa", nombre: "Quinoa (seca)", categoria: "carbo", origen: "vegetal", kcal: 368, p: 14.1, c: 64.2, g: 6.1, fibra: 7.0, contiene: [], momentos: PRINCIPAL, maxPorcion: 120, medida: { gramos: 70, texto: "1/3 taza seca" }, peri: false, costo: 3, prep: 18 },
   { id: "miel", nombre: "Miel", categoria: "carbo", origen: "vegetal", kcal: 304, p: 0.3, c: 82.4, g: 0, fibra: 0, contiene: ["alto-fodmap"], momentos: DESAYUNO_COLACION, maxPorcion: 40, medida: { gramos: 21, texto: "1 cucharada" }, peri: true, costo: 2, prep: 0 },
   { id: "dextrosa", nombre: "Dextrosa o maltodextrina", categoria: "carbo", origen: "vegetal", kcal: 385, p: 0, c: 96.0, g: 0, fibra: 0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 60, medida: { gramos: 30, texto: "3 cucharadas" }, peri: true, soloPeri: true, costo: 1, prep: 0 },
@@ -171,12 +178,12 @@ export const ALIMENTOS: Alimento[] = [
   { id: "champinones", nombre: "Champiñones", categoria: "vegetal", origen: "vegetal", kcal: 22, p: 3.1, c: 3.3, g: 0.3, fibra: 1.0, contiene: ["alto-fodmap"], momentos: PRINCIPAL, medida: { gramos: 100, texto: "1 taza" }, peri: false, costo: 2, prep: 8 },
 
   // ----------------------------------------------------------------- GRASAS
-  { id: "aceite-oliva", nombre: "Aceite de oliva", categoria: "grasa", origen: "vegetal", kcal: 884, p: 0, c: 0, g: 100, fibra: 0, contiene: [], momentos: PRINCIPAL, maxPorcion: 25, medida: { gramos: 10, texto: "1 cucharada" }, peri: false, costo: 2, prep: 0 },
-  { id: "aceite-girasol", nombre: "Aceite de girasol alto oleico", categoria: "grasa", origen: "vegetal", kcal: 884, p: 0, c: 0, g: 100, fibra: 0, contiene: [], momentos: PRINCIPAL, maxPorcion: 25, medida: { gramos: 10, texto: "1 cucharada" }, peri: false, costo: 1, prep: 0 },
+  { id: "aceite-oliva", nombre: "Aceite de oliva", categoria: "grasa", origen: "vegetal", kcal: 884, p: 0, c: 0, g: 100, fibra: 0, contiene: [], momentos: PRINCIPAL, maxPorcion: 25, familia: "aceite", medida: { gramos: 10, texto: "1 cucharada" }, peri: false, costo: 2, prep: 0 },
+  { id: "aceite-girasol", nombre: "Aceite de girasol alto oleico", categoria: "grasa", origen: "vegetal", kcal: 884, p: 0, c: 0, g: 100, fibra: 0, contiene: [], momentos: PRINCIPAL, maxPorcion: 25, familia: "aceite", medida: { gramos: 10, texto: "1 cucharada" }, peri: false, costo: 1, prep: 0 },
   { id: "palta", nombre: "Palta", categoria: "grasa", origen: "vegetal", kcal: 160, p: 2.0, c: 8.5, g: 14.7, fibra: 6.7, contiene: ["alto-fodmap"], momentos: ["desayuno", "principal"], temporada: [...OTONO, ...INVIERNO], maxPorcion: 150, medida: { gramos: 100, texto: "1/2 palta" }, peri: false, costo: 2, prep: 2 },
   { id: "aceitunas", nombre: "Aceitunas", categoria: "grasa", origen: "vegetal", kcal: 145, p: 1.0, c: 3.8, g: 15.3, fibra: 3.3, contiene: [], momentos: PRINCIPAL, maxPorcion: 60, medida: { gramos: 30, texto: "8 unidades" }, peri: false, costo: 2, prep: 0 },
-  { id: "mani", nombre: "Maní tostado sin sal", categoria: "grasa", origen: "vegetal", kcal: 567, p: 25.8, c: 16.1, g: 49.2, fibra: 8.5, contiene: ["frutos-secos"], momentos: DESAYUNO_COLACION, maxPorcion: 50, medida: { gramos: 25, texto: "1 puñado chico" }, peri: false, costo: 1, prep: 0 },
-  { id: "manteca-mani", nombre: "Manteca de maní (100% maní)", categoria: "grasa", origen: "vegetal", kcal: 588, p: 25.1, c: 20.0, g: 50.4, fibra: 6.0, contiene: ["frutos-secos"], momentos: DESAYUNO_COLACION, maxPorcion: 45, medida: { gramos: 16, texto: "1 cucharada" }, peri: false, costo: 2, prep: 0 },
+  { id: "mani", nombre: "Maní tostado sin sal", categoria: "grasa", origen: "vegetal", kcal: 567, p: 25.8, c: 16.1, g: 49.2, fibra: 8.5, contiene: ["frutos-secos"], momentos: DESAYUNO_COLACION, maxPorcion: 50, familia: "mani", medida: { gramos: 25, texto: "1 puñado chico" }, peri: false, costo: 1, prep: 0 },
+  { id: "manteca-mani", nombre: "Manteca de maní (100% maní)", categoria: "grasa", origen: "vegetal", kcal: 588, p: 25.1, c: 20.0, g: 50.4, fibra: 6.0, contiene: ["frutos-secos"], momentos: DESAYUNO_COLACION, maxPorcion: 45, familia: "mani", medida: { gramos: 16, texto: "1 cucharada" }, peri: false, costo: 2, prep: 0 },
   { id: "nueces", nombre: "Nueces", categoria: "grasa", origen: "vegetal", kcal: 654, p: 15.2, c: 13.7, g: 65.2, fibra: 6.7, contiene: ["frutos-secos"], momentos: DESAYUNO_COLACION, temporada: [...OTONO, ...INVIERNO], maxPorcion: 50, medida: { gramos: 25, texto: "1 puñado chico" }, peri: false, costo: 2, prep: 0 },
   { id: "almendras", nombre: "Almendras", categoria: "grasa", origen: "vegetal", kcal: 579, p: 21.2, c: 21.6, g: 49.9, fibra: 12.5, contiene: ["frutos-secos"], momentos: DESAYUNO_COLACION, maxPorcion: 50, medida: { gramos: 25, texto: "20 unidades" }, peri: false, costo: 3, prep: 0 },
   { id: "sem-girasol", nombre: "Semillas de girasol peladas", categoria: "grasa", origen: "vegetal", kcal: 584, p: 20.8, c: 20.0, g: 51.5, fibra: 8.6, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 40, medida: { gramos: 20, texto: "1 puñado chico" }, peri: false, costo: 1, prep: 0 },
@@ -185,8 +192,8 @@ export const ALIMENTOS: Alimento[] = [
   { id: "choco70", nombre: "Chocolate 70% cacao", categoria: "grasa", origen: "vegetal", kcal: 579, p: 7.8, c: 45.9, g: 42.6, fibra: 11.0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 30, medida: { gramos: 20, texto: "2 cuadraditos" }, peri: false, costo: 3, prep: 0 },
 
   // ---------------------------------------------------------------- BEBIDAS
-  { id: "beb-soja", nombre: "Bebida de soja sin azúcar", categoria: "bebida", origen: "vegetal", kcal: 33, p: 3.3, c: 1.8, g: 1.8, fibra: 0.5, contiene: ["soja"], momentos: DESAYUNO_COLACION, maxPorcion: 400, medida: { gramos: 200, texto: "1 taza" }, peri: true, costo: 2, prep: 0 },
-  { id: "beb-almendra", nombre: "Bebida de almendras sin azúcar", categoria: "bebida", origen: "vegetal", kcal: 15, p: 0.5, c: 0.3, g: 1.2, fibra: 0.3, contiene: ["frutos-secos"], momentos: DESAYUNO_COLACION, maxPorcion: 400, medida: { gramos: 200, texto: "1 taza" }, peri: true, costo: 2, prep: 0 },
+  { id: "beb-soja", nombre: "Bebida de soja sin azúcar", categoria: "bebida", origen: "vegetal", kcal: 33, p: 3.3, c: 1.8, g: 1.8, fibra: 0.5, contiene: ["soja"], momentos: DESAYUNO_COLACION, maxPorcion: 400, familia: "bebida-vegetal", medida: { gramos: 200, texto: "1 taza" }, peri: true, costo: 2, prep: 0 },
+  { id: "beb-almendra", nombre: "Bebida de almendras sin azúcar", categoria: "bebida", origen: "vegetal", kcal: 15, p: 0.5, c: 0.3, g: 1.2, fibra: 0.3, contiene: ["frutos-secos"], momentos: DESAYUNO_COLACION, maxPorcion: 400, familia: "bebida-vegetal", medida: { gramos: 200, texto: "1 taza" }, peri: true, costo: 2, prep: 0 },
 ];
 
 const ORIGENES_PERMITIDOS: Record<PatronDieta, Origen[]> = {
@@ -218,6 +225,11 @@ export function filtrarAlimentos(
 /** El whey es lácteo en origen; el aislado no aporta lactosa relevante. */
 export function esProteinaEnPolvoApta(patron: PatronDieta): "whey" | "prot-vegetal" {
   return patron === "vegano" ? "prot-vegetal" : "whey";
+}
+
+/** Familia del alimento; por defecto, él mismo. */
+export function familiaDe(a: Alimento): string {
+  return a.familia ?? a.id;
 }
 
 /** ¿Está en estación este mes? Sin dato de temporada, se consigue todo el año. */

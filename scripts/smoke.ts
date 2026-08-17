@@ -7,7 +7,7 @@
  * armadas realmente cierren contra los macros objetivo del día.
  */
 import { generarPlan } from "../src/lib/engine/index";
-import { filtrarAlimentos } from "../src/lib/foods";
+import { ALIMENTOS, familiaDe, filtrarAlimentos } from "../src/lib/foods";
 import type { Intake, Sesion } from "../src/lib/types";
 
 function sesiones(
@@ -188,6 +188,25 @@ for (const c of casos) {
     );
   } else {
     console.log("  ✓ Restricciones alimentarias respetadas");
+  }
+
+  // Ninguna comida puede repetir familia: avena común y avena sin gluten en el
+  // mismo plato son la misma cosa servida dos veces.
+  const porNombre = new Map(ALIMENTOS.map((a) => [a.nombre, a]));
+  const repetidas: string[] = [];
+  for (const d of p.dias) {
+    for (const m of d.comidas) {
+      const fams = m.alimentos
+        .map((a) => porNombre.get(a.nombre))
+        .filter((a): a is NonNullable<typeof a> => !!a)
+        .map(familiaDe);
+      const dup = fams.filter((f, k) => fams.indexOf(f) !== k);
+      if (dup.length > 0) repetidas.push(`${d.nombreDia}/${m.nombre}: ${dup.join(",")}`);
+    }
+  }
+  if (repetidas.length > 0) {
+    fallos++;
+    console.log(`  ✗ FAMILIAS REPETIDAS EN UNA COMIDA: ${repetidas.slice(0, 4).join(" · ")}`);
   }
 
   // Y ningún suplemento duplicado o contradictorio.

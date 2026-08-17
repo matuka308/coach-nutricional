@@ -1,4 +1,10 @@
-import { enEstacion, esProteinaEnPolvoApta, type Alimento, type Momento } from "../foods";
+import {
+  enEstacion,
+  esProteinaEnPolvoApta,
+  familiaDe,
+  type Alimento,
+  type Momento,
+} from "../foods";
 import type { AlimentoPorcion, Comida, Intake, Macros, Sesion } from "../types";
 import { aHora, aMinutos } from "./energia";
 
@@ -129,7 +135,7 @@ function elegirAlimento(
 
       // Repetir el mismo alimento en varias comidas del día es correcto en
       // macros y horrible en la mesa.
-      const penalRepetido = ctx.usadosHoy.has(a.id) ? 140 : 0;
+      const penalRepetido = ctx.usadosHoy.has(familiaDe(a)) ? 140 : 0;
 
       return {
         a,
@@ -349,7 +355,7 @@ export function construirComidas(
     const prot = elegirAlimento(poolProt, "proteina", r.objetivo, semilla, ctx) ?? polvo ?? despensa[0];
     slots.push({ rol: "proteina", alimento: prot, gramos: 0 });
     if (r.objetivo.proteina > 55) {
-      const otra = poolProt.filter((a) => a.id !== prot.id);
+      const otra = poolProt.filter((a) => familiaDe(a) !== familiaDe(prot));
       const prot2 = elegirAlimento(otra, "proteina", r.objetivo, semilla + 7, ctx);
       if (prot2) slots.push({ rol: "proteina", alimento: prot2, gramos: 0 });
     }
@@ -358,12 +364,14 @@ export function construirComidas(
     let poolCarbo = delMomento(base.carbo, momento, esPeri);
     if (esPeri) poolCarbo = seguro(poolCarbo.filter((a) => a.peri), poolCarbo);
     const nCarbo = Math.min(3, Math.max(1, Math.ceil(r.objetivo.carbos / 110)));
+    // Se descarta por familia, no por id: avena común y avena sin gluten en el
+    // mismo plato son la misma cosa servida dos veces.
     const usados = new Set<string>();
     for (let c = 0; c < nCarbo; c++) {
-      const disponibles = poolCarbo.filter((a) => !usados.has(a.id));
+      const disponibles = poolCarbo.filter((a) => !usados.has(familiaDe(a)));
       const el = elegirAlimento(disponibles, "carbo", r.objetivo, semilla + 1 + c * 5, ctx);
       if (!el) break;
-      usados.add(el.id);
+      usados.add(familiaDe(el));
       slots.push({ rol: "carbo", alimento: el, gramos: 0 });
     }
 
@@ -377,12 +385,12 @@ export function construirComidas(
         // Con los topes de porción realistas, una sola fuente no alcanza cuando
         // el objetivo de grasa es alto: 60 g de grasa no salen de un puñado.
         const extras = r.objetivo.grasas > 60 ? 2 : r.objetivo.grasas > 25 ? 1 : 0;
-        const yaUsadas = new Set([grasa.id]);
+        const yaUsadas = new Set([familiaDe(grasa)]);
         for (let x = 0; x < extras; x++) {
-          const otra = poolGrasa.filter((a) => !yaUsadas.has(a.id));
+          const otra = poolGrasa.filter((a) => !yaUsadas.has(familiaDe(a)));
           const extra = elegirAlimento(otra, "grasa", r.objetivo, semilla + 9 + x * 4, ctx);
           if (!extra) break;
-          yaUsadas.add(extra.id);
+          yaUsadas.add(familiaDe(extra));
           slots.push({ rol: "grasa", alimento: extra, gramos: 0 });
         }
       }
@@ -397,7 +405,7 @@ export function construirComidas(
         base.vegetal
       );
       if (esPeri) verduras = seguro(verduras.filter((a) => a.fibra <= 2), verduras);
-      verduras = seguro(verduras.filter((a) => !ctx.usadosHoy.has(a.id)), verduras);
+      verduras = seguro(verduras.filter((a) => !ctx.usadosHoy.has(familiaDe(a))), verduras);
       const veg = verduras[Math.abs(semilla + 4) % Math.max(1, verduras.length)];
       if (veg) {
         const porcion = esPeri ? 120 : 200;
@@ -412,7 +420,7 @@ export function construirComidas(
         base.fruta
       );
       if (esPeri) frutas = seguro(frutas.filter((f) => f.peri), frutas);
-      frutas = seguro(frutas.filter((a) => !ctx.usadosHoy.has(a.id)), frutas);
+      frutas = seguro(frutas.filter((a) => !ctx.usadosHoy.has(familiaDe(a))), frutas);
       const fruta = frutas[Math.abs(semilla + 5) % Math.max(1, frutas.length)];
       if (fruta)
         slots.push({
@@ -423,7 +431,7 @@ export function construirComidas(
         });
     }
 
-    for (const s of slots) ctx.usadosHoy.add(s.alimento.id);
+    for (const s of slots) ctx.usadosHoy.add(familiaDe(s.alimento));
 
     resolver(slots, r.objetivo);
     return { r, slots };
