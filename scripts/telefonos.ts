@@ -23,6 +23,18 @@ const CASOS: Caso[] = [
   // Sin característico: no se puede reparar, tiene que fallar.
   { iso: "AR", entrada: "15 6155 8274", esperado: null },
   { iso: "AR", entrada: "6155 8274", esperado: null },
+  // Discado internacional escrito con 00 adelante.
+  { iso: "AR", entrada: "0054 9 11 6155 8274", esperado: "5491161558274" },
+
+  // Números nacionales que empiezan igual que su propio código de país. Sin la
+  // comprobación de largo, el normalizador les pelaba el característico y
+  // producía un link de WhatsApp a un número que no existe.
+  // Brasil: Santa Maria tiene DDD 55 y Brasil es +55.
+  { iso: "BR", entrada: "55 99123 4567", esperado: "5555991234567" },
+  { iso: "BR", entrada: "(55) 99123-4567", esperado: "5555991234567" },
+  // El mismo número ya en internacional no se duplica.
+  { iso: "BR", entrada: "55 55 99123 4567", esperado: "5555991234567" },
+
   // Resto de la región.
   { iso: "UY", entrada: "094 123 456", esperado: "59894123456" },
   { iso: "CL", entrada: "9 1234 5678", esperado: "56912345678" },

@@ -307,7 +307,7 @@ function ComoFunciona() {
           {PASOS.map((p, i) => (
             <div
               key={p.t}
-              className="realce-suave flex flex-col gap-4 bg-fondo px-2 py-8 sm:flex-row sm:gap-10"
+              className="realce-suave flex flex-col gap-4 bg-fondo py-8 sm:flex-row sm:gap-10"
             >
               <div className="numeric shrink-0 text-4xl text-accent sm:w-24 sm:text-5xl">
                 0{i + 1}

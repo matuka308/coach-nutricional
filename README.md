@@ -53,9 +53,15 @@ discado nacional, el 15 de celular y el 9 que exige WhatsApp— y rechaza con un
 mensaje concreto lo que no se puede reparar, como un número sin característico.
 
 Para agregar un país, copiá una entrada de `PAISES`. Los campos que importan son
-`prefijo`, `movil` (sólo Argentina lo usa hoy) y `largoNacional`, que permite
-rechazar números incompletos. Los países sin `largoNacional` sólo se validan
-contra un rango genérico de 6 a 14 dígitos.
+`prefijo`, `movil` (sólo Argentina lo usa hoy) y `largoNacional`, la lista de
+largos válidos del número nacional.
+
+`largoNacional` no es opcional, y hace más que rechazar números incompletos:
+decide si una cadena que arranca con el prefijo del país es un número
+internacional o uno nacional que casualmente empieza igual. Brasil es el caso
+vivo — Santa Maria tiene DDD 55 y Brasil es +55, así que `55 99123 4567` es un
+celular nacional entero. Sin el largo, el normalizador le pelaba el 55 y armaba
+un link de WhatsApp a un número inexistente.
 
 ### Lo que deliberadamente no está
 
