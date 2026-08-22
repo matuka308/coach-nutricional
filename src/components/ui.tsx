@@ -6,12 +6,15 @@ export function Campo({
   label,
   ayuda,
   error,
+  nota,
   children,
   ancho = "full",
 }: {
   label: string;
   ayuda?: string;
   error?: string;
+  /** Confirmación bajo el campo: lo que el sistema entendió de lo que se escribió. */
+  nota?: ReactNode;
   children: ReactNode;
   ancho?: "full" | "mitad";
 }) {
@@ -23,6 +26,7 @@ export function Campo({
       {ayuda && <span className="mb-2 block text-xs leading-relaxed text-muted">{ayuda}</span>}
       {children}
       {error && <span className="mt-1.5 block text-xs text-accent">{error}</span>}
+      {!error && nota && <span className="mt-1.5 block text-xs text-muted">{nota}</span>}
     </label>
   );
 }

@@ -166,3 +166,128 @@ details > summary::-webkit-details-marker {
     text-decoration: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Animaciones
+ *
+ * El estado oculto vive dentro de `prefers-reduced-motion: no-preference`, no
+ * afuera. Así, para quien pidió menos movimiento, `.revelar` nunca llega a
+ * tener opacity 0 y el contenido se ve sin depender de que algo lo destape.
+ * Por la misma razón layout.tsx incluye un <noscript> que fuerza la visibilidad:
+ * sin JS el IntersectionObserver no corre y la página quedaría en blanco.
+ * ------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .revelar {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+
+  .revelar.visible {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Entrada del hero: no espera al scroll porque ya está en pantalla. */
+  .entrada {
+    animation: entrada 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Realce al pasar el mouse por tarjetas y bloques clickeables. */
+  .realce {
+    transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.25s ease;
+  }
+
+  .realce:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Latido suave del CTA principal, una sola vez al entrar en pantalla. */
+  .pulso.visible {
+    animation: pulso 2.4s ease-in-out 0.6s 2;
+  }
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(1.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulso {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 74 26 / 0);
+  }
+  50% {
+    box-shadow: 0 0 0 0.6rem rgb(255 74 26 / 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * Escalonado: los hijos directos de un grupo entran uno detrás del otro.
+   * Se corta en el sexto para que una grilla larga no deje al último elemento
+   * esperando casi un segundo.
+   */
+  .revelar-grupo.visible > *:nth-child(1) { transition-delay: 0ms; }
+  .revelar-grupo.visible > *:nth-child(2) { transition-delay: 80ms; }
+  .revelar-grupo.visible > *:nth-child(3) { transition-delay: 160ms; }
+  .revelar-grupo.visible > *:nth-child(4) { transition-delay: 240ms; }
+  .revelar-grupo.visible > *:nth-child(5) { transition-delay: 320ms; }
+  .revelar-grupo.visible > *:nth-child(n + 6) { transition-delay: 400ms; }
+
+  .revelar-grupo > * {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
+  .revelar-grupo.visible > * {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * Hero: entra escalonado al cargar, sin esperar scroll porque ya está a la
+   * vista. `both` mantiene el estado inicial durante el retraso; sin eso el
+   * elemento parpadea visible antes de empezar.
+   */
+  .entrada-grupo > * {
+    animation: entrada 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .entrada-grupo > *:nth-child(1) { animation-delay: 0.05s; }
+  .entrada-grupo > *:nth-child(2) { animation-delay: 0.15s; }
+  .entrada-grupo > *:nth-child(3) { animation-delay: 0.25s; }
+  .entrada-grupo > *:nth-child(4) { animation-delay: 0.35s; }
+  .entrada-grupo > *:nth-child(5) { animation-delay: 0.45s; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * Las grillas de tarjetas se arman con `gap-px` sobre fondo de línea: el
+   * hueco de 1px ES el borde. Levantarlas con translateY abriría huecos, así
+   * que ahí el realce es sólo de fondo.
+   */
+  .realce-suave {
+    transition: background-color 0.25s ease;
+  }
+
+  .realce-suave:hover {
+    background-color: var(--color-surface);
+  }
+}

@@ -14,7 +14,7 @@ import type { Intake } from "../src/lib/types";
 const intake: Intake = {
   nombre: "Ana Prueba",
   email: "ana@ejemplo.com",
-  pais: "Argentina",
+  pais: "AR",
   edad: 29,
   sexo: "femenino",
   peso: 62,

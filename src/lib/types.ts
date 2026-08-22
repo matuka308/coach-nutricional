@@ -71,7 +71,9 @@ export interface Intake {
   // --- Identidad y contacto
   nombre: string;
   email: string;
+  /** Tal cual lo escribió el atleta, en formato local. Se normaliza con normalizarTelefono(). */
   telefono?: string;
+  /** Código ISO 3166-1 alpha-2 ("AR", "ES"). Define el prefijo del teléfono. */
   pais?: string;
 
   // --- Antropometría
