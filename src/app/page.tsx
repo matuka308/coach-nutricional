@@ -127,8 +127,8 @@ function Hero() {
         </p>
 
         <h1 className="display max-w-4xl text-[2.65rem] leading-[0.95] sm:text-7xl lg:text-[5.5rem]">
-          Comé para <span className="text-accent">el trabajo</span> que vas a
-          hacer.
+          Medís cada rep.{" "}
+          <span className="text-accent">Medí cada gramo.</span>
         </h1>
 
         <p className="mt-7 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
