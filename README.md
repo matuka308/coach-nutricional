@@ -135,6 +135,7 @@ src/
     render/avisoLead.ts   Aviso al coach: contacto del atleta arriba del plan
 scripts/smoke.ts          Prueba del motor
 scripts/telefonos.ts      Prueba de la normalización de teléfonos
+scripts/politica.ts       Prueba de la política ante alertas críticas
 ```
 
 ### Animaciones
@@ -166,12 +167,14 @@ cuestionario, nunca el resultado.
 npm test
 ```
 
-Corre lint, el motor de planes y la normalización de teléfonos. Es lo mismo que
-corre CI en cada push y en cada PR ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)),
-más el `build`. Como Vercel despliega `main` solo, CI es lo único que separa un
-motor roto de producción.
+Corre lint, el motor de planes, la normalización de teléfonos y la política ante
+alertas críticas. Es lo mismo que corre CI en cada push y en cada PR
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), más el `build`. Como
+Vercel despliega `main` solo, CI es lo único que separa un motor roto de
+producción.
 
-Los tres por separado: `npm run lint`, `npm run smoke`, `npm run telefonos`.
+Por separado: `npm run lint`, `npm run smoke`, `npm run telefonos`,
+`npm run politica`.
 
 ### El motor
 
@@ -211,9 +214,45 @@ consumo cercano al entrenamiento: digestión rápida, poca fibra y poca grasa).
 ## Aviso legal
 
 Los planes tienen fines informativos y educativos sobre nutrición deportiva. No
-constituyen diagnóstico ni tratamiento médico. El motor emite alertas críticas y
-frena la recomendación ante embarazo, lactancia, menores de 18 años, medicación
+constituyen diagnóstico ni tratamiento médico.
+
+### Qué hace el motor ante una alerta crítica
+
+La política vive en el motor y no en las vistas, porque hay tres vías de entrega
+—pantalla, PDF impreso y email al coach— y una política puesta en una de ellas la
+saltearían las otras dos. Está en `clasificarRestriccion`
+([`src/lib/engine/index.ts`](src/lib/engine/index.ts)) y la cubre `npm run politica`.
+
+| Situación declarada | Qué se entrega |
+|---|---|
+| Embarazo o lactancia | **Nada.** Sólo la alerta y la derivación a consulta profesional. |
+| Menor de 18 años | **Nada.** Ídem. |
+| Medicación o condiciones médicas | El plan, **sin suplementación y sin déficit ni superávit**: el objetivo pasa a mantenimiento. |
+| Todo lo demás | Plan completo. |
+
+En los casos bloqueantes el motor devuelve el plan con `dias` y `suplementos`
+vacíos, no sólo una bandera. Si alguna vía de entrega olvidara filtrar, igual no
+hay nada que mostrar.
+
+**Sobre la disponibilidad energética (RED-S):** el motor no avisa, previene.
+`calcularEnergetica` fija un piso de 30 kcal/kg de masa libre de grasa y nunca
+prescribe por debajo, así que la alerta crítica correspondiente es hoy
+inalcanzable. Se deja como red por si alguien afloja el piso más adelante.
+
+### Lo que el aviso legal decía antes
+
+Hasta el 23 de agosto de 2026 este README afirmaba que el motor "frena la
+recomendación" ante embarazo, lactancia, menores de 18 años, medicación
 declarada o condiciones médicas, derivando a consulta profesional.
+
+No era cierto. El motor emitía la alerta y devolvía el plan completo igual, con
+gramos y dosis de suplementos, debajo de un cartel que decía que ese plan no
+debía seguirse. Quedaban en la misma pantalla el aviso y aquello contra lo que
+avisaba. La tabla de arriba describe lo que el código hace desde entonces.
+
+Queda anotado acá y no borrado porque el desfase entre lo documentado y lo real
+duró desde la primera versión, y el proyecto se publica bajo credenciales
+profesionales.
 
 ---
 

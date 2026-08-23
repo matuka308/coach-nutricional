@@ -229,7 +229,27 @@ export interface Energetica {
   disponibilidadEnergetica: number;
 }
 
+/**
+ * Qué tan lejos llega el plan cuando el atleta dispara una alerta crítica.
+ *
+ * - `ninguna`: plan completo.
+ * - `restrictiva`: se entrega el plan pero sin suplementación y sin déficit ni
+ *   superávit calórico. Aplica a medicación, condiciones médicas declaradas y
+ *   disponibilidad energética bajo el umbral de RED-S: son casos de "consultalo
+ *   con tu médico", donde comer según el gasto sigue siendo útil.
+ * - `bloqueante`: no se entrega plan, sólo la alerta y la derivación. Aplica a
+ *   embarazo, lactancia y menores de 18, donde la propia alerta dice que el plan
+ *   no corresponde. Mostrarlo igual contradiría el texto que lo acompaña.
+ */
+export type PoliticaEntrega = "ninguna" | "restrictiva" | "bloqueante";
+
 export interface Plan {
+  /**
+   * Política aplicada por las alertas críticas. Se decide en el motor y no en
+   * la vista, para que ninguna vía de entrega (pantalla, PDF, email) pueda
+   * saltearse el filtro por olvido.
+   */
+  restriccion: PoliticaEntrega;
   generadoEl: string;
   intake: Intake;
   antropometria: Antropometria;
