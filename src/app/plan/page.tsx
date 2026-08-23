@@ -105,6 +105,39 @@ export default function PaginaPlan() {
   }
 
   const { intake: i, antropometria: a, energetica: e } = plan;
+
+  /*
+   * Plan bloqueado: embarazo, lactancia o menor de 18. El motor no devuelve días
+   * ni suplementos, así que acá no hay nada que filtrar — sólo hay que mostrar el
+   * motivo en vez de una pantalla de plan vacía. La decisión de bloquear vive en
+   * el motor (ver PoliticaEntrega en lib/types.ts), no acá.
+   */
+  if (plan.restriccion === "bloqueante") {
+    return (
+      <Centro>
+        <h1 className="display mb-4 text-3xl sm:text-4xl">{plan.estrategia.titulo}</h1>
+        <p className="mb-8 max-w-lg leading-relaxed text-muted">{plan.estrategia.resumen}</p>
+        <div className="mb-10 w-full max-w-2xl space-y-3 text-left">
+          {plan.alertas.map((al, k) => (
+            <Aviso key={k} nivel={al.nivel} titulo={al.titulo}>
+              {al.detalle}
+            </Aviso>
+          ))}
+        </div>
+        <a
+          href={whatsappUrl(
+            `Hola ${COACH.nombre.split(" ")[0]}! Soy ${i.nombre}. Hice la evaluación en tu web y me avisó que mi caso necesita seguimiento profesional. Quería consultarte.`,
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-accent px-8 py-4 text-center text-sm font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft"
+        >
+          Consultarle a {COACH.nombre.split(" ")[0]}
+        </a>
+      </Centro>
+    );
+  }
+
   const dia = plan.dias[diaActivo];
 
   return (
