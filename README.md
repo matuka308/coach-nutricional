@@ -81,13 +81,28 @@ botón que falla es peor que un botón ausente.
 
 1. Crear cuenta en [resend.com](https://resend.com) (gratis hasta 3.000 emails/mes).
 2. Generar una API key.
-3. `cp .env.example .env.local` y completar `RESEND_API_KEY`.
-4. Para enviar a cualquier destinatario hay que **verificar un dominio propio** en
-   Resend y poner esa dirección en `MAIL_FROM`. Con `onboarding@resend.dev`
-   solamente vas a poder enviarte emails a vos mismo — sirve para probar.
+3. En local: `cp .env.example .env.local` y completar `RESEND_API_KEY`.
+   En producción: cargar `RESEND_API_KEY` y `MAIL_FROM` como variables de
+   entorno del proyecto en Vercel. `.env.local` no se lee en producción.
 
-Cada plan enviado te llega en copia oculta a `matiasgonzalez308@gmail.com`, y las
-respuestas del atleta van a esa misma dirección.
+### A quién le llega el email
+
+**Al coach, no al atleta.** El atleta se lleva su plan en PDF, que es la vía de
+entrega principal; el coach recibe un aviso con el nombre, el email, el teléfono
+ya en formato internacional y un enlace de WhatsApp listo para escribirle, con
+el plan completo abajo. Respondiendo ese email se le escribe directo al atleta,
+porque va con `reply_to` apuntado a su dirección.
+
+Esa dirección es deliberada y no es un detalle de implementación. Sin un dominio
+propio verificado, **Resend sólo acepta como destinatario al dueño de la
+cuenta**. Mandarle el plan al atleta fallaría en todos los casos reales, y con
+`onboarding@resend.dev` no hay forma de evitarlo. Mandárselo al coach funciona
+sin dominio, y además es más útil: el dato que se perdía era el contacto del
+lead, no el plan.
+
+Si en algún momento verificás un dominio propio en Resend, poné esa dirección en
+`MAIL_FROM` y ahí sí se le puede sumar el envío al atleta — hay que agregarlo en
+[`src/app/api/enviar/route.ts`](src/app/api/enviar/route.ts).
 
 ---
 
@@ -117,6 +132,7 @@ src/
       recuperacion.ts     Recuperación y monitoreo
       index.ts            Orquesta todo y emite alertas
     render/planHtml.ts    Render del plan a HTML para email
+    render/avisoLead.ts   Aviso al coach: contacto del atleta arriba del plan
 scripts/smoke.ts          Prueba del motor
 scripts/telefonos.ts      Prueba de la normalización de teléfonos
 ```

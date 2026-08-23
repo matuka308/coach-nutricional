@@ -130,7 +130,7 @@ export default function PaginaPlan() {
                   ? "Enviando…"
                   : envio === "ok"
                     ? "Enviado ✓"
-                    : "Enviar por email"}
+                    : `Enviárselo a ${COACH.nombre.split(" ")[0]}`}
               </button>
             )}
             <button
@@ -396,22 +396,47 @@ export default function PaginaPlan() {
             revisamos juntos.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
+            {/*
+             * Con el envío configurado, la acción principal es mandarle el plan
+             * y los datos de contacto de una: un click contra abrir WhatsApp y
+             * escribir. WhatsApp queda como la vía inmediata para quien prefiere
+             * hablar ahora.
+             */}
+            {emailHabilitado && (
+              <button
+                onClick={enviar}
+                disabled={envio === "enviando" || envio === "ok"}
+                className="bg-accent px-8 py-4 text-center text-sm font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft disabled:opacity-60"
+              >
+                {envio === "enviando"
+                  ? "Enviando…"
+                  : envio === "ok"
+                    ? "Enviado ✓"
+                    : `Enviarle mi plan a ${COACH.nombre.split(" ")[0]}`}
+              </button>
+            )}
             <a
               href={whatsappUrl(
                 `Hola ${COACH.nombre.split(" ")[0]}! Soy ${i.nombre}. Hice la evaluación en tu web y ya tengo mi plan. Quería consultarte sobre`,
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-accent px-8 py-4 text-center text-sm font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft"
+              className={`px-8 py-4 text-center text-sm font-bold tracking-widest uppercase transition ${
+                emailHabilitado
+                  ? "border border-line text-ink hover:border-ink"
+                  : "bg-accent text-fondo hover:bg-accent-soft"
+              }`}
             >
               Escribirle por WhatsApp
             </a>
-            <a
-              href={`mailto:${COACH.email}?subject=${encodeURIComponent(`Consulta sobre mi plan — ${i.nombre}`)}`}
-              className="border border-line px-8 py-4 text-center text-sm font-bold tracking-widest text-ink uppercase transition hover:border-ink"
-            >
-              Por email
-            </a>
+            {!emailHabilitado && (
+              <a
+                href={`mailto:${COACH.email}?subject=${encodeURIComponent(`Consulta sobre mi plan — ${i.nombre}`)}`}
+                className="border border-line px-8 py-4 text-center text-sm font-bold tracking-widest text-ink uppercase transition hover:border-ink"
+              >
+                Por email
+              </a>
+            )}
           </div>
         </section>
 
