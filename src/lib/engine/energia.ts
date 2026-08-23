@@ -16,6 +16,10 @@ import type {
 const MET: Record<TipoSesion, number> = {
   metcon: 10.0,
   fuerza: 5.5,
+  // Arranque y envión: demanda neural alta pero densidad metabólica baja, porque
+  // el trabajo real son series cortas separadas por descansos largos. Queda
+  // apenas debajo de fuerza general, que encadena más volumen por minuto.
+  weightlifting: 5.0,
   gimnasia: 5.0,
   "aerobico-z2": 7.5,
   intervalos: 11.0,

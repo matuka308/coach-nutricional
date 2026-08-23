@@ -46,6 +46,7 @@ export type TipoTrabajo = "sedentario" | "de-pie" | "fisico" | "muy-fisico";
 export type TipoSesion =
   | "metcon"
   | "fuerza"
+  | "weightlifting"
   | "gimnasia"
   | "aerobico-z2"
   | "intervalos"

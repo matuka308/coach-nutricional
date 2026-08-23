@@ -315,4 +315,35 @@ console.log(
     ? "\n✓ Todos los días cierran dentro de tolerancia."
     : `\n✗ ${fallos} días fuera de tolerancia.`
 );
-process.exit(fallos === 0 ? 0 : 1);
+
+/*
+ * Coherencia del plato.
+ *
+ * Cerrar los macros no alcanza: una comida con arroz, fideos y polenta cumple
+ * la planilla y no la come nadie. Sólo puede haber un plato base por comida
+ * (ver el campo `plato` en foods.ts). Esto salió de usar la app de verdad, no
+ * de un test que fallara.
+ */
+console.log("\n=== Coherencia del plato ===\n");
+
+const ROL = new Map(ALIMENTOS.map((a) => [a.nombre, a.plato]));
+let incoherentes = 0;
+
+for (const c of casos) {
+  const plan = generarPlan(c.intake);
+  for (const d of plan.dias) {
+    for (const comida of d.comidas) {
+      const bases = comida.alimentos.filter((a) => ROL.get(a.nombre) === "base");
+      if (bases.length > 1) {
+        incoherentes++;
+        console.log(
+          `  ✗ ${c.nombre} · ${d.nombreDia} · ${comida.nombre}: ${bases.map((b) => b.nombre).join(" + ")}`
+        );
+      }
+    }
+  }
+}
+
+if (incoherentes === 0) console.log("  ✓ Ninguna comida con más de un plato base.");
+
+process.exit(fallos === 0 && incoherentes === 0 ? 0 : 1);

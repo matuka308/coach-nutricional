@@ -360,18 +360,31 @@ export function construirComidas(
       if (prot2) slots.push({ rol: "proteina", alimento: prot2, gramos: 0 });
     }
 
-    // --- Hidratos: una fuente cada ~110 g de objetivo, hasta tres.
+    /*
+     * Hidratos: una fuente cada ~110 g de objetivo, hasta tres.
+     *
+     * Con un solo plato base no alcanza: 150 g de arroz en seco son el tope de
+     * porción y aportan unos 118 g de hidratos, así que una comida de 220 g
+     * necesita sí o sí una segunda fuente. Lo que no puede pasar es que la
+     * segunda sea otro plato base — arroz con fideos y polenta cierra los macros
+     * y no lo come nadie. Después del primer `base`, sólo entran acompañamientos
+     * (pan, galletas) y libres (miel, dextrosa).
+     */
     let poolCarbo = delMomento(base.carbo, momento, esPeri);
     if (esPeri) poolCarbo = seguro(poolCarbo.filter((a) => a.peri), poolCarbo);
     const nCarbo = Math.min(3, Math.max(1, Math.ceil(r.objetivo.carbos / 110)));
     // Se descarta por familia, no por id: avena común y avena sin gluten en el
     // mismo plato son la misma cosa servida dos veces.
     const usados = new Set<string>();
+    let yaHayBase = false;
     for (let c = 0; c < nCarbo; c++) {
-      const disponibles = poolCarbo.filter((a) => !usados.has(familiaDe(a)));
+      const disponibles = poolCarbo.filter(
+        (a) => !usados.has(familiaDe(a)) && !(yaHayBase && a.plato === "base")
+      );
       const el = elegirAlimento(disponibles, "carbo", r.objetivo, semilla + 1 + c * 5, ctx);
       if (!el) break;
       usados.add(familiaDe(el));
+      if (el.plato === "base") yaHayBase = true;
       slots.push({ rol: "carbo", alimento: el, gramos: 0 });
     }
 

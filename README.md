@@ -206,6 +206,17 @@ importantes son `contiene` (etiquetas que lo excluyen según restricciones),
 `origen` (define para qué patrones alimentarios sirve) y `peri` (si es apto para
 consumo cercano al entrenamiento: digestión rápida, poca fibra y poca grasa).
 
+**Si el alimento es de categoría `carbo`, además hay que definir `plato`:**
+
+- `base` — plato principal de hidratos: arroz, fideos, polenta, quinoa, avena,
+  papa, batata. **Entra uno solo por comida.**
+- `acompana` — puede convivir con un base: pan, galletas.
+- sin valor — sin restricción: miel, dextrosa.
+
+Sin ese campo, el armador cumplía los macros sirviendo arroz, fideos y polenta en
+el mismo plato: correcto en la planilla, absurdo en la mesa. Salió de usar la app
+de verdad. `npm run smoke` verifica que ninguna comida tenga dos platos base.
+
 ---
 
 ## Aviso legal
