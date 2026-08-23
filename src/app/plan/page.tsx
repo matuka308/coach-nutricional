@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Aviso } from "@/components/ui";
-import { COACH } from "@/lib/coach";
+import { COACH, whatsappUrl } from "@/lib/coach";
 import type { DiaPlan, Plan } from "@/lib/types";
 
 /** sessionStorage no cambia mientras la página está abierta: no hace falta suscribirse. */
@@ -130,7 +130,7 @@ export default function PaginaPlan() {
                   ? "Enviando…"
                   : envio === "ok"
                     ? "Enviado ✓"
-                    : "Enviar por email"}
+                    : `Enviárselo a ${COACH.nombre.split(" ")[0]}`}
               </button>
             )}
             <button
@@ -380,12 +380,83 @@ export default function PaginaPlan() {
           </ul>
         </Seccion>
 
+        {/*
+         * Cierre del plan. Sin esto el recorrido termina en un PDF descargado y
+         * el atleta desaparece sin dejar rastro: el envío por email es opcional
+         * y puede estar apagado en el servidor. El mensaje va con el nombre ya
+         * escrito para que del otro lado se sepa quién escribe.
+         */}
+        <section className="no-print mt-16 border border-accent/40 bg-accent/5 p-7 sm:p-9">
+          <h2 className="display mb-3 text-2xl sm:text-3xl">
+            ¿Lo ajustamos a tu semana real?
+          </h2>
+          <p className="mb-7 max-w-2xl text-sm leading-relaxed text-muted">
+            Este plan sale de lo que cargaste hoy. Si cambian tus horarios, entrás
+            en otra fase de entrenamiento o algo no te cierra, escribime y lo
+            revisamos juntos.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            {/*
+             * Con el envío configurado, la acción principal es mandarle el plan
+             * y los datos de contacto de una: un click contra abrir WhatsApp y
+             * escribir. WhatsApp queda como la vía inmediata para quien prefiere
+             * hablar ahora.
+             */}
+            {emailHabilitado && (
+              <button
+                onClick={enviar}
+                disabled={envio === "enviando" || envio === "ok"}
+                className="bg-accent px-8 py-4 text-center text-sm font-bold tracking-widest text-fondo uppercase transition hover:bg-accent-soft disabled:opacity-60"
+              >
+                {envio === "enviando"
+                  ? "Enviando…"
+                  : envio === "ok"
+                    ? "Enviado ✓"
+                    : `Enviarle mi plan a ${COACH.nombre.split(" ")[0]}`}
+              </button>
+            )}
+            <a
+              href={whatsappUrl(
+                `Hola ${COACH.nombre.split(" ")[0]}! Soy ${i.nombre}. Hice la evaluación en tu web y ya tengo mi plan. Quería consultarte sobre`,
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`px-8 py-4 text-center text-sm font-bold tracking-widest uppercase transition ${
+                emailHabilitado
+                  ? "border border-line text-ink hover:border-ink"
+                  : "bg-accent text-fondo hover:bg-accent-soft"
+              }`}
+            >
+              Escribirle por WhatsApp
+            </a>
+            {!emailHabilitado && (
+              <a
+                href={`mailto:${COACH.email}?subject=${encodeURIComponent(`Consulta sobre mi plan — ${i.nombre}`)}`}
+                className="border border-line px-8 py-4 text-center text-sm font-bold tracking-widest text-ink uppercase transition hover:border-ink"
+              >
+                Por email
+              </a>
+            )}
+          </div>
+        </section>
+
         <footer className="mt-16 border-t border-line pt-8">
           <div className="mb-6">
             <div className="display text-lg">{COACH.nombre}</div>
             <div className="text-sm text-muted">{COACH.credenciales.join(" · ")}</div>
             <div className="mt-2 text-sm text-muted">
-              {COACH.email} · {COACH.telefono}
+              <a href={`mailto:${COACH.email}`} className="hover:text-ink">
+                {COACH.email}
+              </a>{" "}
+              ·{" "}
+              <a
+                href={whatsappUrl(`Hola ${COACH.nombre.split(" ")[0]}! Soy ${i.nombre}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-ink"
+              >
+                {COACH.telefono}
+              </a>
             </div>
           </div>
           <p className="text-xs leading-relaxed text-muted">

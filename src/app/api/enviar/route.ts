@@ -1,15 +1,20 @@
 import { COACH } from "@/lib/coach";
 import { generarPlan } from "@/lib/engine";
-import { planAHtml, planATexto } from "@/lib/render/planHtml";
+import { avisoLeadAHtml, avisoLeadATexto } from "@/lib/render/avisoLead";
 import type { Intake } from "@/lib/types";
 
 export const runtime = "nodejs";
 
 /**
- * Genera el plan en el servidor a partir del intake y lo envía por email.
+ * Genera el plan en el servidor y le avisa al coach que hay un lead nuevo.
  *
  * El plan se recalcula acá en vez de aceptar el JSON que manda el navegador:
  * lo que llega del cliente es sólo el cuestionario, nunca el resultado.
+ *
+ * El email va dirigido al coach, no al atleta. Sin un dominio propio verificado
+ * Resend sólo acepta como destinatario al dueño de la cuenta, así que mandarle
+ * al atleta fallaría en todos los casos reales. El atleta se queda con el PDF,
+ * que es la vía de entrega principal desde siempre.
  */
 export async function POST(request: Request) {
   let intake: Intake;
@@ -28,8 +33,8 @@ export async function POST(request: Request) {
   let texto: string;
   try {
     const plan = generarPlan(intake);
-    html = planAHtml(plan);
-    texto = planATexto(plan);
+    html = avisoLeadAHtml(plan);
+    texto = avisoLeadATexto(plan);
   } catch (e) {
     console.error("Fallo al generar el plan:", e);
     return Response.json(
@@ -62,10 +67,13 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         from: remitente,
-        to: [intake.email],
-        bcc: [COACH.email],
-        reply_to: COACH.email,
-        subject: `Tu plan nutricional — ${intake.nombre}`,
+        // El destinatario es el coach, no el atleta. Sin un dominio propio
+        // verificado, Resend sólo acepta como destinatario al dueño de la
+        // cuenta; mandarle al atleta fallaría en todos los casos reales.
+        to: [COACH.email],
+        // Responder al aviso escribe directo al atleta.
+        ...(intake.email?.trim() ? { reply_to: intake.email.trim() } : {}),
+        subject: `Nuevo plan — ${intake.nombre}`,
         html,
         text: texto,
       }),
@@ -85,7 +93,7 @@ export async function POST(request: Request) {
 
     return Response.json({
       ok: true,
-      mensaje: `Listo. Te enviamos el plan a ${intake.email}. Si no lo ves en unos minutos, revisá la carpeta de spam.`,
+      mensaje: `Listo, ${COACH.nombre.split(" ")[0]} recibió tu plan junto con tus datos de contacto. Te va a escribir. Guardá tu copia con «Descargar PDF» antes de cerrar la página.`,
     });
   } catch (e) {
     console.error("Error de red al enviar el email:", e);
@@ -99,8 +107,14 @@ export async function POST(request: Request) {
 function validar(i: unknown): string | null {
   if (!i || typeof i !== "object") return "Faltan los datos de la evaluación.";
   const d = i as Partial<Intake>;
-  if (typeof d.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))
-    return "El email no es válido.";
+  // El formulario declara el email como opcional, así que acá también lo es.
+  // Lo que no puede faltar es alguna forma de contacto: un aviso de lead sin
+  // teléfono ni email no sirve para nada.
+  const email = typeof d.email === "string" ? d.email.trim() : "";
+  const telefono = typeof d.telefono === "string" ? d.telefono.trim() : "";
+  if (email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "El email no es válido.";
+  if (email === "" && telefono === "")
+    return "Dejá un email o un teléfono para que el coach pueda responderte.";
   if (typeof d.nombre !== "string" || d.nombre.trim().length < 2) return "Falta el nombre.";
   if (typeof d.peso !== "number" || d.peso < 35 || d.peso > 220) return "El peso no es válido.";
   if (typeof d.altura !== "number" || d.altura < 130 || d.altura > 220)
