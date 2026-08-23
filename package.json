@@ -9,7 +9,8 @@
     "lint": "eslint",
     "smoke": "tsx scripts/smoke.ts",
     "telefonos": "tsx scripts/telefonos.ts",
-    "test": "npm run lint && npm run smoke && npm run telefonos",
+    "politica": "tsx scripts/politica.ts",
+    "test": "npm run lint && npm run smoke && npm run telefonos && npm run politica",
     "muestra": "tsx scripts/muestra-email.ts"
   },
   "dependencies": {

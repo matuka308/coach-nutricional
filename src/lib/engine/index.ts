@@ -1,5 +1,13 @@
 import { filtrarAlimentos } from "../foods";
-import type { Alerta, DiaPlan, Intake, Macros, Plan } from "../types";
+import type {
+  Alerta,
+  DiaPlan,
+  Energetica,
+  Intake,
+  Macros,
+  Plan,
+  PoliticaEntrega,
+} from "../types";
 import { construirComidas } from "./comidas";
 import {
   calcularAntropometria,
@@ -21,9 +29,70 @@ const ETIQUETA_CARGA: Record<string, string> = {
   "muy-alta": "Carga muy alta",
 };
 
+/**
+ * Decide cuánto plan corresponde entregar según las alertas críticas.
+ *
+ * Vive en el motor y no en la vista a propósito: hay tres vías de entrega
+ * (pantalla, PDF impreso y email al coach) y si la política estuviera en una de
+ * ellas, las otras dos la saltearían.
+ */
+function clasificarRestriccion(i: Intake, e: Energetica): PoliticaEntrega {
+  // La propia alerta dice que el plan no aplica en esta etapa. Mostrarlo igual,
+  // con gramos y suplementos, contradice el texto que lo acompaña.
+  if (i.embarazoLactancia) return "bloqueante";
+  if (i.edad < 18) return "bloqueante";
+
+  // Acá el mensaje es "consultalo con tu médico", no "no comas según esto":
+  // el plan sirve, pero sin suplementación y sin forzar déficit ni superávit.
+  if (i.condicionesMedicas.length > 0 || i.medicacion) return "restrictiva";
+  if (e.disponibilidadEnergetica < 30) return "restrictiva";
+
+  return "ninguna";
+}
+
 export function generarPlan(i: Intake): Plan {
   const antro = calcularAntropometria(i);
-  const energetica = calcularEnergetica(i, antro);
+
+  // Cálculo con lo que el atleta pidió. Se conserva para construir las alertas:
+  // si el plan se recalcula a mantenimiento, el aviso de RED-S tiene que seguir
+  // explicando por qué su configuración original disparaba el umbral.
+  const energeticaPedida = calcularEnergetica(i, antro);
+  const restriccion = clasificarRestriccion(i, energeticaPedida);
+
+  if (restriccion === "bloqueante") {
+    const alertasBloqueo: Alerta[] = [];
+    construirAlertas(i, antro, energeticaPedida, alertasBloqueo);
+    return {
+      restriccion,
+      generadoEl: new Date().toISOString(),
+      intake: i,
+      antropometria: antro,
+      energetica: energeticaPedida,
+      estrategia: {
+        titulo: "Este plan requiere supervisión profesional",
+        resumen:
+          "Por lo que declaraste en la evaluación, no corresponde entregarte un plan automático. Abajo está el motivo y qué hacer.",
+        principios: [],
+      },
+      // Sin días y sin suplementos: si alguna vía de entrega olvidara filtrar,
+      // igual no hay nada que mostrar.
+      dias: [],
+      suplementos: [],
+      recuperacion: [],
+      hidratacion: [],
+      alertas: alertasBloqueo,
+      monitoreo: [],
+      referencias: REFERENCIAS,
+    };
+  }
+
+  // Con restricción el objetivo pasa a mantenimiento: sin déficit ni superávit.
+  const iEfectivo: Intake =
+    restriccion === "restrictiva"
+      ? { ...i, objetivo: "mantenimiento", urgencia: "conservador" }
+      : i;
+  const energetica =
+    restriccion === "restrictiva" ? calcularEnergetica(iEfectivo, antro) : energeticaPedida;
   // Los polvos entran a la despensa sólo si el atleta los usa. Si no, el plan se
   // arma con comida y la proteína en polvo queda como sugerencia en la sección
   // de suplementación, no repartida dentro de las comidas.
@@ -50,7 +119,7 @@ export function generarPlan(i: Intake): Plan {
     const carga = clasificarCarga(gasto, i.peso);
     const kcalBaseDia = energetica.gastoNeat + gasto;
 
-    const res = macrosDelDia(i, antro, carga, kcalBaseDia, ajustePctGlobal);
+    const res = macrosDelDia(iEfectivo, antro, carga, kcalBaseDia, ajustePctGlobal);
     if (res.advertencia) diasCortosDeCarbos.push(nombreDia(d));
 
     const principal = sesionPrincipal(sesiones, i.peso);
@@ -140,19 +209,25 @@ export function generarPlan(i: Intake): Plan {
     });
   }
 
-  construirAlertas(i, antro, energetica, alertas);
+  // Alertas sobre el cálculo PEDIDO, no sobre el recalculado: si el plan pasó a
+  // mantenimiento por restricción, el atleta tiene que seguir viendo por qué su
+  // configuración original disparaba el aviso.
+  construirAlertas(i, antro, energeticaPedida, alertas);
 
   // --------------------------------------------------------- ESTRATEGIA
-  const estrategia = construirEstrategia(i, energetica);
+  const estrategia = construirEstrategia(iEfectivo, energetica);
 
   const plan: Plan = {
+    restriccion,
     generadoEl: new Date().toISOString(),
     intake: i,
     antropometria: antro,
     energetica,
     estrategia,
     dias,
-    suplementos: construirSuplementos(i),
+    // Con condiciones de salud o medicación declaradas, la suplementación es lo
+    // primero que hay que consultar con un médico. No se sugiere sola.
+    suplementos: restriccion === "ninguna" ? construirSuplementos(i) : [],
     recuperacion: construirRecuperacion(i),
     hidratacion: construirHidratacion(i),
     competencia: i.proximoEvento ? construirCompetencia(i) : undefined,
