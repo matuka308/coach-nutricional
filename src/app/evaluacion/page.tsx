@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Area, Aviso, Campo, Escala, Numero, Opciones, Selector, Texto } from "@/components/ui";
 import { COACH } from "@/lib/coach";
 import { generarPlan } from "@/lib/engine";
+import { buscarPais, normalizarTelefono, PAIS_POR_DEFECTO, PAISES } from "@/lib/paises";
 import type {
   Intake,
   PatronDieta,
@@ -43,7 +44,7 @@ const DEFECTO: Intake = {
   nombre: "",
   email: "",
   telefono: "",
-  pais: "Argentina",
+  pais: PAIS_POR_DEFECTO,
   edad: 30,
   sexo: "masculino",
   peso: 75,
@@ -313,6 +314,22 @@ function Titulo({ t, s }: { t: string; s: string }) {
 const grid = "grid grid-cols-1 gap-5 sm:grid-cols-2";
 
 function PasoVos({ d, set, errores }: Props) {
+  const paisElegido = buscarPais(d.pais ?? PAIS_POR_DEFECTO);
+
+  /**
+   * El teléfono es opcional, así que un número a medio escribir no bloquea el
+   * formulario: se muestra en vivo cómo queda en internacional y recién se
+   * marca en rojo si lo escrito no puede convertirse.
+   */
+  const telefono = useMemo(() => {
+    const escrito = (d.telefono ?? "").trim();
+    if (escrito === "") return { error: undefined, nota: undefined };
+    const r = normalizarTelefono(d.pais ?? PAIS_POR_DEFECTO, escrito);
+    return r.ok
+      ? { error: undefined, nota: `Se guarda como ${r.e164}` }
+      : { error: r.motivo, nota: undefined };
+  }, [d.telefono, d.pais]);
+
   return (
     <>
       <Titulo
@@ -341,16 +358,32 @@ function PasoVos({ d, set, errores }: Props) {
             autoComplete="email"
           />
         </Campo>
-        <Campo label="Teléfono (opcional)" ancho="mitad">
+        <Campo label="País" ancho="mitad">
+          <Selector
+            value={d.pais ?? PAIS_POR_DEFECTO}
+            onChange={(e) => set("pais", e.target.value)}
+          >
+            {PAISES.map((p) => (
+              <option key={p.iso} value={p.iso}>
+                {p.nombre} (+{p.prefijo})
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+        <Campo
+          label="Teléfono (opcional)"
+          ancho="mitad"
+          error={telefono.error}
+          nota={telefono.nota}
+        >
           <Texto
             value={d.telefono ?? ""}
             onChange={(e) => set("telefono", e.target.value)}
-            placeholder="11 1234 5678"
+            placeholder={paisElegido?.ejemplo}
             autoComplete="tel"
+            inputMode="tel"
+            error={telefono.error}
           />
-        </Campo>
-        <Campo label="País" ancho="mitad">
-          <Texto value={d.pais ?? ""} onChange={(e) => set("pais", e.target.value)} />
         </Campo>
         <Campo label="Edad" error={errores.edad} ancho="mitad">
           <Numero

@@ -1,0 +1,30 @@
+# Corre en cada push y en cada PR. Vercel despliega `main` automáticamente, así
+# que esto es lo único que se interpone entre un motor roto y producción.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Lint, motor de planes y normalización de teléfonos.
+      - name: Tests
+        run: npm test
+
+      # El build es parte de la verificación: un error de tipos que tsc no
+      # levanta igual rompe el deploy de Vercel.
+      - name: Build
+        run: npm run build

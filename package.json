@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "smoke": "tsx scripts/smoke.ts",
+    "telefonos": "tsx scripts/telefonos.ts",
+    "test": "npm run lint && npm run smoke && npm run telefonos",
     "muestra": "tsx scripts/muestra-email.ts"
   },
   "dependencies": {

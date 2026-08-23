@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RevelarTodo } from "@/components/revelar";
 import { COACH, whatsappUrl } from "@/lib/coach";
 
 const WA = whatsappUrl(
@@ -8,6 +9,7 @@ const WA = whatsappUrl(
 export default function Home() {
   return (
     <div className="min-h-screen">
+      <RevelarTodo />
       <Nav />
       <Hero />
       <Pilares />
@@ -119,14 +121,14 @@ function Hero() {
         className="pointer-events-none absolute -top-32 -right-24 h-[28rem] w-[28rem] rounded-full bg-accent/20 blur-[110px]"
       />
 
-      <div className="relative mx-auto max-w-6xl px-5">
+      <div className="entrada-grupo relative mx-auto max-w-6xl px-5">
         <p className="mb-6 text-[0.7rem] tracking-[0.25em] text-accent uppercase">
           CrossFit · Hyrox · Deportes híbridos
         </p>
 
         <h1 className="display max-w-4xl text-[2.65rem] leading-[0.95] sm:text-7xl lg:text-[5.5rem]">
-          Comé para <span className="text-accent">el trabajo</span> que vas a
-          hacer.
+          Medís cada rep.{" "}
+          <span className="text-accent">Medí cada gramo.</span>
         </h1>
 
         <p className="mt-7 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
@@ -183,7 +185,7 @@ const PILARES = [
 function Pilares() {
   return (
     <section className="border-b border-line">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 md:grid-cols-3">
+      <div className="revelar revelar-grupo mx-auto grid max-w-6xl grid-cols-1 md:grid-cols-3">
         {PILARES.map((p, i) => (
           <div
             key={p.n}
@@ -242,19 +244,19 @@ const ADAPTACIONES = [
 function ParaQuien() {
   return (
     <section className="border-b border-line py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5">
+      <div className="revelar mx-auto max-w-6xl px-5">
         <h2 className="display mb-12 text-3xl sm:text-5xl">Para quién es</h2>
 
         <div className="grid grid-cols-1 gap-px bg-line sm:grid-cols-2">
           {PERFILES.map((p) => (
-            <div key={p.t} className="bg-fondo p-7">
+            <div key={p.t} className="realce-suave bg-fondo p-7">
               <h3 className="display mb-3 text-2xl text-accent">{p.t}</h3>
               <p className="text-sm leading-relaxed text-muted">{p.d}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-14 border border-line bg-surface p-7 sm:p-9">
+        <div className="realce mt-14 border border-line bg-surface p-7 sm:p-9">
           <h3 className="display mb-2 text-xl">
             Se adapta a cómo comés vos
           </h3>
@@ -299,13 +301,13 @@ const PASOS = [
 function ComoFunciona() {
   return (
     <section id="como-funciona" className="border-b border-line py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5">
+      <div className="revelar mx-auto max-w-6xl px-5">
         <h2 className="display mb-12 text-3xl sm:text-5xl">Cómo funciona</h2>
         <div className="space-y-px bg-line">
           {PASOS.map((p, i) => (
             <div
               key={p.t}
-              className="flex flex-col gap-4 bg-fondo py-8 sm:flex-row sm:gap-10"
+              className="realce-suave flex flex-col gap-4 bg-fondo py-8 sm:flex-row sm:gap-10"
             >
               <div className="numeric shrink-0 text-4xl text-accent sm:w-24 sm:text-5xl">
                 0{i + 1}
@@ -342,7 +344,7 @@ const INCLUYE = [
 function QueIncluye() {
   return (
     <section className="border-b border-line py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5">
+      <div className="revelar mx-auto max-w-6xl px-5">
         <h2 className="display mb-12 text-3xl sm:text-5xl">
           Qué incluye el plan
         </h2>
@@ -411,7 +413,7 @@ const IDEAS = [
 function Metodo() {
   return (
     <section id="metodo" className="border-b border-line py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5">
+      <div className="revelar mx-auto max-w-6xl px-5">
         <h2 className="display mb-5 text-3xl sm:text-5xl">El método</h2>
         <p className="mb-14 max-w-3xl leading-relaxed text-muted">
           Nada de lo que vas a leer en tu plan sale de una opinión. Sale de la
@@ -430,7 +432,7 @@ function Metodo() {
           ))}
         </div>
 
-        <div className="mt-14 border border-line bg-surface p-7 sm:p-9">
+        <div className="realce mt-14 border border-line bg-surface p-7 sm:p-9">
           <h3 className="display mb-6 text-lg">Referentes que guían el enfoque</h3>
           <div className="space-y-5">
             {REFERENTES.map((r) => (
@@ -457,7 +459,7 @@ function Metodo() {
 function SobreMi() {
   return (
     <section id="sobre-mi" className="border-b border-line py-20 sm:py-28">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-5 lg:grid-cols-[1fr_1.3fr]">
+      <div className="revelar mx-auto grid max-w-6xl grid-cols-1 gap-12 px-5 lg:grid-cols-[1fr_1.3fr]">
         <div>
           <div
             aria-hidden
@@ -558,7 +560,7 @@ const FAQS = [
 function Faq() {
   return (
     <section className="border-b border-line py-20 sm:py-28">
-      <div className="mx-auto max-w-4xl px-5">
+      <div className="revelar mx-auto max-w-4xl px-5">
         <h2 className="display mb-12 text-3xl sm:text-5xl">Preguntas</h2>
         <div className="border-t border-line">
           {FAQS.map((f) => (
@@ -588,7 +590,7 @@ function Faq() {
 function CtaFinal() {
   return (
     <section className="border-b border-line py-20 sm:py-28">
-      <div className="mx-auto max-w-4xl px-5 text-center">
+      <div className="revelar mx-auto max-w-4xl px-5 text-center">
         <h2 className="display mb-6 text-3xl sm:text-6xl">
           Tu entrenamiento ya está{" "}
           <span className="text-accent">programado</span>.
@@ -615,7 +617,7 @@ function CtaFinal() {
 function Footer() {
   return (
     <footer className="py-14">
-      <div className="mx-auto max-w-6xl px-5">
+      <div className="revelar mx-auto max-w-6xl px-5">
         <div className="flex flex-col gap-8 sm:flex-row sm:justify-between">
           <div>
             <div className="display mb-2 text-lg">{COACH.nombre}</div>

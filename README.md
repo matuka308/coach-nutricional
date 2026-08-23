@@ -38,10 +38,30 @@ npm run build
 | Nombre, credenciales, email, teléfono | [`src/lib/coach.ts`](src/lib/coach.ts) |
 | Clave de email | `.env.local` (copiar de `.env.example`) |
 
-**Verificá el WhatsApp antes de publicar.** El valor actual (`5491161558274`) se
-derivó del celular 11 6155 8274 asumiendo Argentina (54) y móvil (9). Si el
-número real es otro, el botón de WhatsApp lleva a la nada. Se usa en un solo
-lugar, así que se corrige una vez.
+El WhatsApp del coach (`5491161558274`, derivado de 11 6155 8274) está
+confirmado como correcto. Se usa en un solo lugar, así que se corrige una vez.
+
+### El teléfono del atleta
+
+El formulario pide país y teléfono. **País es un selector** con prefijo
+telefónico ([`src/lib/paises.ts`](src/lib/paises.ts)), no texto libre, y el
+teléfono se normaliza a formato internacional en vivo: debajo del campo se ve
+exactamente cómo va a quedar el número.
+
+Eso resuelve las tres formas de escribir mal un celular argentino —el 0 de
+discado nacional, el 15 de celular y el 9 que exige WhatsApp— y rechaza con un
+mensaje concreto lo que no se puede reparar, como un número sin característico.
+
+Para agregar un país, copiá una entrada de `PAISES`. Los campos que importan son
+`prefijo`, `movil` (sólo Argentina lo usa hoy) y `largoNacional`, la lista de
+largos válidos del número nacional.
+
+`largoNacional` no es opcional, y hace más que rechazar números incompletos:
+decide si una cadena que arranca con el prefijo del país es un número
+internacional o uno nacional que casualmente empieza igual. Brasil es el caso
+vivo — Santa Maria tiene DDD 55 y Brasil es +55, así que `55 99123 4567` es un
+celular nacional entero. Sin el largo, el normalizador le pelaba el 55 y armaba
+un link de WhatsApp a un número inexistente.
 
 ### Lo que deliberadamente no está
 
@@ -55,8 +75,9 @@ testimonios reales, se agregan como sección nueva en
 ## Configurar el envío por email
 
 Sin esto la app funciona igual: el plan se muestra en pantalla y se puede
-descargar con **Imprimir / PDF**. El botón de email avisa que no está
-configurado en lugar de fallar en silencio.
+descargar con **Imprimir / PDF**. El botón de email directamente no aparece si
+el servidor no tiene credenciales cargadas — lo consulta a `/api/estado`. Un
+botón que falla es peor que un botón ausente.
 
 1. Crear cuenta en [resend.com](https://resend.com) (gratis hasta 3.000 emails/mes).
 2. Generar una API key.
@@ -79,8 +100,12 @@ src/
     evaluacion/page.tsx   Formulario de 7 pasos
     plan/page.tsx         Vista del plan generado
     api/enviar/route.ts   Envío por email
+  components/
+    ui.tsx                Campos del formulario
+    revelar.tsx           Observador que anima las secciones al entrar en pantalla
   lib/
     coach.ts              Tus datos de contacto
+    paises.ts             Países, prefijos telefónicos y normalización a internacional
     types.ts              Tipos del sistema
     foods.ts              Base de alimentos con macros y etiquetas
     engine/
@@ -93,7 +118,25 @@ src/
       index.ts            Orquesta todo y emite alertas
     render/planHtml.ts    Render del plan a HTML para email
 scripts/smoke.ts          Prueba del motor
+scripts/telefonos.ts      Prueba de la normalización de teléfonos
 ```
+
+### Animaciones
+
+Las secciones entran con un fade suave al aparecer en pantalla. El estado oculto
+lo define el CSS y sólo dentro de `@media (prefers-reduced-motion: no-preference)`;
+`RevelarTodo` únicamente agrega la clase `visible` cuando el
+`IntersectionObserver` avisa.
+
+Ese orden importa: como lo que oculta es el CSS, si el observador no llegara a
+correr el contenido quedaría invisible. Por eso hay tres redes:
+
+1. Quien pidió menos movimiento nunca llega a tener el contenido oculto.
+2. Sin JavaScript, un `<noscript>` en el layout anula el estado oculto.
+3. Si el observador no dispara en 3 segundos, se destapa todo igual.
+
+Para animar una sección nueva alcanza con ponerle la clase `revelar`. Con
+`revelar-grupo` los hijos entran escalonados.
 
 El plan se calcula en el navegador (es cálculo puro, sin datos externos) y se
 recalcula en el servidor al enviarlo por email. Lo que viaja al servidor es el
@@ -101,7 +144,20 @@ cuestionario, nunca el resultado.
 
 ---
 
-## Probar el motor
+## Probar
+
+```bash
+npm test
+```
+
+Corre lint, el motor de planes y la normalización de teléfonos. Es lo mismo que
+corre CI en cada push y en cada PR ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)),
+más el `build`. Como Vercel despliega `main` solo, CI es lo único que separa un
+motor roto de producción.
+
+Los tres por separado: `npm run lint`, `npm run smoke`, `npm run telefonos`.
+
+### El motor
 
 ```bash
 npm run smoke

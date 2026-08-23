@@ -33,6 +33,16 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es">
+      <head>
+        {/*
+         * Las secciones con `.revelar` arrancan invisibles y las destapa un
+         * IntersectionObserver. Sin JS ese observer no corre nunca, así que acá
+         * se anula el estado oculto y la página se lee igual.
+         */}
+        <noscript>
+          <style>{".revelar,.revelar-grupo>*{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+      </head>
       <body className={`${display.variable} ${body.variable} ${mono.variable}`}>
         {children}
       </body>
