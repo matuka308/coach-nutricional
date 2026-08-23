@@ -53,6 +53,17 @@ export interface Alimento {
    * familia.
    */
   familia?: string;
+  /**
+   * Rol del alimento en el plato. Sólo aplica a la categoría `carbo`.
+   *
+   * `base` es el plato principal de hidratos: arroz, fideos, polenta, quinoa,
+   * avena. Entra **uno solo por comida** — cumplir los macros con arroz más
+   * fideos más polenta es correcto en la planilla y absurdo en la mesa.
+   *
+   * `acompana` sí puede convivir con un base: pan y galletas en la mesa junto a
+   * un plato son normales. Sin valor (miel, dextrosa) no tiene restricción.
+   */
+  plato?: "base" | "acompana";
   /** meses en estación en Argentina; vacío = todo el año */
   temporada?: number[];
   /** referencia de medida casera y su peso */
@@ -126,21 +137,21 @@ export const ALIMENTOS: Alimento[] = [
   { id: "seitan", nombre: "Seitán", categoria: "proteina", origen: "vegetal", kcal: 141, p: 25.0, c: 14.0, g: 1.9, fibra: 0.6, contiene: ["gluten"], momentos: PRINCIPAL, medida: { gramos: 120, texto: "1 porción" }, peri: false, costo: 2, prep: 10 },
 
   // -------------------------------------------------------- CARBOHIDRATOS
-  { id: "arroz-blanco", nombre: "Arroz blanco (seco)", categoria: "carbo", origen: "vegetal", kcal: 360, p: 6.6, c: 79.3, g: 0.6, fibra: 1.3, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, familia: "arroz", medida: { gramos: 70, texto: "1/3 taza seca" }, peri: true, costo: 1, prep: 18 },
-  { id: "arroz-integral", nombre: "Arroz integral (seco)", categoria: "carbo", origen: "vegetal", kcal: 362, p: 7.5, c: 76.2, g: 2.7, fibra: 3.5, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, familia: "arroz", medida: { gramos: 70, texto: "1/3 taza seca" }, peri: false, costo: 1, prep: 35 },
-  { id: "fideos", nombre: "Fideos secos", categoria: "carbo", origen: "vegetal", kcal: 371, p: 13.0, c: 74.7, g: 1.5, fibra: 3.2, contiene: ["gluten", "alto-fodmap"], momentos: PRINCIPAL, maxPorcion: 150, familia: "fideos", medida: { gramos: 80, texto: "1 plato seco" }, peri: true, costo: 1, prep: 12 },
-  { id: "fideos-sg", nombre: "Fideos de arroz o maíz sin gluten (secos)", categoria: "carbo", origen: "vegetal", kcal: 364, p: 6.0, c: 80.0, g: 1.4, fibra: 1.8, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, familia: "fideos", medida: { gramos: 80, texto: "1 plato seco" }, peri: true, costo: 2, prep: 10 },
-  { id: "papa", nombre: "Papa (cruda, pelada)", categoria: "carbo", origen: "vegetal", kcal: 77, p: 2.0, c: 17.5, g: 0.1, fibra: 2.2, contiene: [], momentos: PRINCIPAL, medida: { gramos: 180, texto: "1 papa mediana" }, peri: true, costo: 1, prep: 25 },
-  { id: "batata", nombre: "Batata (cruda, pelada)", categoria: "carbo", origen: "vegetal", kcal: 86, p: 1.6, c: 20.1, g: 0.1, fibra: 3.0, contiene: [], momentos: PRINCIPAL, temporada: [...OTONO, ...INVIERNO], medida: { gramos: 180, texto: "1 batata mediana" }, peri: true, costo: 1, prep: 30 },
-  { id: "polenta", nombre: "Polenta (seca)", categoria: "carbo", origen: "vegetal", kcal: 362, p: 8.1, c: 79.0, g: 1.6, fibra: 3.9, contiene: [], momentos: PRINCIPAL, temporada: [...OTONO, ...INVIERNO], maxPorcion: 120, medida: { gramos: 60, texto: "1/2 taza seca" }, peri: true, costo: 1, prep: 8 },
-  { id: "avena", nombre: "Avena arrollada (cruda)", categoria: "carbo", origen: "vegetal", kcal: 389, p: 16.9, c: 66.3, g: 6.9, fibra: 10.6, contiene: ["gluten"], momentos: DESAYUNO_COLACION, maxPorcion: 100, familia: "avena", medida: { gramos: 40, texto: "4 cucharadas" }, peri: false, costo: 1, prep: 5 },
-  { id: "avena-sg", nombre: "Avena arrollada sin gluten certificada (cruda)", categoria: "carbo", origen: "vegetal", kcal: 389, p: 16.9, c: 66.3, g: 6.9, fibra: 10.6, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 100, familia: "avena", medida: { gramos: 40, texto: "4 cucharadas" }, peri: false, costo: 2, prep: 5 },
-  { id: "pan-frances", nombre: "Pan francés o flauta", categoria: "carbo", origen: "vegetal", kcal: 277, p: 8.5, c: 55.0, g: 2.2, fibra: 2.5, contiene: ["gluten", "alto-fodmap"], momentos: DESAYUNO_COLACION, maxPorcion: 120, familia: "pan", medida: { gramos: 50, texto: "1 rodaja gruesa" }, peri: true, costo: 1, prep: 0 },
-  { id: "pan-integral", nombre: "Pan integral", categoria: "carbo", origen: "vegetal", kcal: 247, p: 13.0, c: 41.3, g: 3.4, fibra: 7.0, contiene: ["gluten", "alto-fodmap"], momentos: DESAYUNO_COLACION, maxPorcion: 120, familia: "pan", medida: { gramos: 30, texto: "1 rebanada" }, peri: false, costo: 2, prep: 0 },
-  { id: "pan-sg", nombre: "Pan sin gluten", categoria: "carbo", origen: "vegetal", kcal: 265, p: 5.0, c: 47.0, g: 5.5, fibra: 3.5, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 120, familia: "pan", medida: { gramos: 30, texto: "1 rebanada" }, peri: false, costo: 3, prep: 0 },
-  { id: "galletas-agua", nombre: "Galletitas de agua", categoria: "carbo", origen: "vegetal", kcal: 411, p: 10.0, c: 72.0, g: 9.0, fibra: 2.8, contiene: ["gluten"], momentos: DESAYUNO_COLACION, maxPorcion: 60, familia: "galletas", medida: { gramos: 8, texto: "1 galletita" }, peri: false, costo: 1, prep: 0 },
-  { id: "galletas-arroz", nombre: "Galletas de arroz", categoria: "carbo", origen: "vegetal", kcal: 387, p: 8.0, c: 81.5, g: 3.0, fibra: 3.0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 60, familia: "galletas", medida: { gramos: 9, texto: "1 galleta" }, peri: true, costo: 2, prep: 0 },
-  { id: "quinoa", nombre: "Quinoa (seca)", categoria: "carbo", origen: "vegetal", kcal: 368, p: 14.1, c: 64.2, g: 6.1, fibra: 7.0, contiene: [], momentos: PRINCIPAL, maxPorcion: 120, medida: { gramos: 70, texto: "1/3 taza seca" }, peri: false, costo: 3, prep: 18 },
+  { id: "arroz-blanco", plato: "base", nombre: "Arroz blanco (seco)", categoria: "carbo", origen: "vegetal", kcal: 360, p: 6.6, c: 79.3, g: 0.6, fibra: 1.3, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, familia: "arroz", medida: { gramos: 70, texto: "1/3 taza seca" }, peri: true, costo: 1, prep: 18 },
+  { id: "arroz-integral", plato: "base", nombre: "Arroz integral (seco)", categoria: "carbo", origen: "vegetal", kcal: 362, p: 7.5, c: 76.2, g: 2.7, fibra: 3.5, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, familia: "arroz", medida: { gramos: 70, texto: "1/3 taza seca" }, peri: false, costo: 1, prep: 35 },
+  { id: "fideos", plato: "base", nombre: "Fideos secos", categoria: "carbo", origen: "vegetal", kcal: 371, p: 13.0, c: 74.7, g: 1.5, fibra: 3.2, contiene: ["gluten", "alto-fodmap"], momentos: PRINCIPAL, maxPorcion: 150, familia: "fideos", medida: { gramos: 80, texto: "1 plato seco" }, peri: true, costo: 1, prep: 12 },
+  { id: "fideos-sg", plato: "base", nombre: "Fideos de arroz o maíz sin gluten (secos)", categoria: "carbo", origen: "vegetal", kcal: 364, p: 6.0, c: 80.0, g: 1.4, fibra: 1.8, contiene: [], momentos: PRINCIPAL, maxPorcion: 150, familia: "fideos", medida: { gramos: 80, texto: "1 plato seco" }, peri: true, costo: 2, prep: 10 },
+  { id: "papa", plato: "base", nombre: "Papa (cruda, pelada)", categoria: "carbo", origen: "vegetal", kcal: 77, p: 2.0, c: 17.5, g: 0.1, fibra: 2.2, contiene: [], momentos: PRINCIPAL, medida: { gramos: 180, texto: "1 papa mediana" }, peri: true, costo: 1, prep: 25 },
+  { id: "batata", plato: "base", nombre: "Batata (cruda, pelada)", categoria: "carbo", origen: "vegetal", kcal: 86, p: 1.6, c: 20.1, g: 0.1, fibra: 3.0, contiene: [], momentos: PRINCIPAL, temporada: [...OTONO, ...INVIERNO], medida: { gramos: 180, texto: "1 batata mediana" }, peri: true, costo: 1, prep: 30 },
+  { id: "polenta", plato: "base", nombre: "Polenta (seca)", categoria: "carbo", origen: "vegetal", kcal: 362, p: 8.1, c: 79.0, g: 1.6, fibra: 3.9, contiene: [], momentos: PRINCIPAL, temporada: [...OTONO, ...INVIERNO], maxPorcion: 120, medida: { gramos: 60, texto: "1/2 taza seca" }, peri: true, costo: 1, prep: 8 },
+  { id: "avena", plato: "base", nombre: "Avena arrollada (cruda)", categoria: "carbo", origen: "vegetal", kcal: 389, p: 16.9, c: 66.3, g: 6.9, fibra: 10.6, contiene: ["gluten"], momentos: DESAYUNO_COLACION, maxPorcion: 100, familia: "avena", medida: { gramos: 40, texto: "4 cucharadas" }, peri: false, costo: 1, prep: 5 },
+  { id: "avena-sg", plato: "base", nombre: "Avena arrollada sin gluten certificada (cruda)", categoria: "carbo", origen: "vegetal", kcal: 389, p: 16.9, c: 66.3, g: 6.9, fibra: 10.6, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 100, familia: "avena", medida: { gramos: 40, texto: "4 cucharadas" }, peri: false, costo: 2, prep: 5 },
+  { id: "pan-frances", plato: "acompana", nombre: "Pan francés o flauta", categoria: "carbo", origen: "vegetal", kcal: 277, p: 8.5, c: 55.0, g: 2.2, fibra: 2.5, contiene: ["gluten", "alto-fodmap"], momentos: DESAYUNO_COLACION, maxPorcion: 120, familia: "pan", medida: { gramos: 50, texto: "1 rodaja gruesa" }, peri: true, costo: 1, prep: 0 },
+  { id: "pan-integral", plato: "acompana", nombre: "Pan integral", categoria: "carbo", origen: "vegetal", kcal: 247, p: 13.0, c: 41.3, g: 3.4, fibra: 7.0, contiene: ["gluten", "alto-fodmap"], momentos: DESAYUNO_COLACION, maxPorcion: 120, familia: "pan", medida: { gramos: 30, texto: "1 rebanada" }, peri: false, costo: 2, prep: 0 },
+  { id: "pan-sg", plato: "acompana", nombre: "Pan sin gluten", categoria: "carbo", origen: "vegetal", kcal: 265, p: 5.0, c: 47.0, g: 5.5, fibra: 3.5, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 120, familia: "pan", medida: { gramos: 30, texto: "1 rebanada" }, peri: false, costo: 3, prep: 0 },
+  { id: "galletas-agua", plato: "acompana", nombre: "Galletitas de agua", categoria: "carbo", origen: "vegetal", kcal: 411, p: 10.0, c: 72.0, g: 9.0, fibra: 2.8, contiene: ["gluten"], momentos: DESAYUNO_COLACION, maxPorcion: 60, familia: "galletas", medida: { gramos: 8, texto: "1 galletita" }, peri: false, costo: 1, prep: 0 },
+  { id: "galletas-arroz", plato: "acompana", nombre: "Galletas de arroz", categoria: "carbo", origen: "vegetal", kcal: 387, p: 8.0, c: 81.5, g: 3.0, fibra: 3.0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 60, familia: "galletas", medida: { gramos: 9, texto: "1 galleta" }, peri: true, costo: 2, prep: 0 },
+  { id: "quinoa", plato: "base", nombre: "Quinoa (seca)", categoria: "carbo", origen: "vegetal", kcal: 368, p: 14.1, c: 64.2, g: 6.1, fibra: 7.0, contiene: [], momentos: PRINCIPAL, maxPorcion: 120, medida: { gramos: 70, texto: "1/3 taza seca" }, peri: false, costo: 3, prep: 18 },
   { id: "miel", nombre: "Miel", categoria: "carbo", origen: "vegetal", kcal: 304, p: 0.3, c: 82.4, g: 0, fibra: 0, contiene: ["alto-fodmap"], momentos: DESAYUNO_COLACION, maxPorcion: 40, medida: { gramos: 21, texto: "1 cucharada" }, peri: true, costo: 2, prep: 0 },
   { id: "dextrosa", nombre: "Dextrosa o maltodextrina", categoria: "carbo", origen: "vegetal", kcal: 385, p: 0, c: 96.0, g: 0, fibra: 0, contiene: [], momentos: DESAYUNO_COLACION, maxPorcion: 60, medida: { gramos: 30, texto: "3 cucharadas" }, peri: true, soloPeri: true, costo: 1, prep: 0 },
 

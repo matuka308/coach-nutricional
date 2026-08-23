@@ -20,6 +20,7 @@ const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "
 const TIPOS_SESION: { v: TipoSesion; t: string }[] = [
   { v: "metcon", t: "Metcon / WOD" },
   { v: "fuerza", t: "Fuerza" },
+  { v: "weightlifting", t: "Weightlifting" },
   { v: "gimnasia", t: "Gimnasia / skill" },
   { v: "aerobico-z2", t: "Aeróbico Z2" },
   { v: "intervalos", t: "Intervalos" },
@@ -681,6 +682,28 @@ function PasoSemana({ d, set, errores }: Props) {
     set("sesiones", d.sesiones.filter((_, k) => k !== idx));
   };
 
+  /**
+   * Copia las sesiones de un día a otro, reemplazando lo que hubiera.
+   *
+   * Reemplaza en vez de sumar porque "copiar el lunes al miércoles" significa
+   * que el miércoles queda igual al lunes. Agregar dejaría el miércoles con las
+   * sesiones viejas más las nuevas, que no es lo que nadie espera.
+   */
+  const copiarDia = (origen: number, destino: number) => {
+    const aCopiar = d.sesiones
+      .filter((s) => s.dia === origen)
+      .map((s) => ({ ...s, dia: destino }));
+    set("sesiones", [...d.sesiones.filter((s) => s.dia !== destino), ...aCopiar]);
+  };
+
+  const copiarATodos = (origen: number) => {
+    const molde = d.sesiones.filter((s) => s.dia === origen);
+    const copias = DIAS.flatMap((_, dia) =>
+      dia === origen ? [] : molde.map((s) => ({ ...s, dia }))
+    );
+    set("sesiones", [...d.sesiones.filter((s) => s.dia === origen), ...copias]);
+  };
+
   const total = d.sesiones.length;
   const minutos = d.sesiones.reduce((a, s) => a + s.duracion, 0);
 
@@ -809,6 +832,57 @@ function PasoSemana({ d, set, errores }: Props) {
                   >
                     + Agregar sesión
                   </button>
+
+                  {/*
+                   * Copiar el día. Casi nadie entrena una semana con siete días
+                   * distintos: lo normal es repetir dos o tres plantillas. Sin
+                   * esto hay que cargar cada sesión de cero, y el formulario ya
+                   * es largo.
+                   */}
+                  {delDia.length > 0 && (
+                    <div className="border-t border-line pt-3">
+                      <span className="mb-2 block text-[0.7rem] tracking-widest text-muted uppercase">
+                        Copiar este día a
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {DIAS.map((otroNombre, otroDia) => {
+                          if (otroDia === dia) return null;
+                          const ocupado = d.sesiones.some((s) => s.dia === otroDia);
+                          return (
+                            <button
+                              key={otroNombre}
+                              type="button"
+                              onClick={() => copiarDia(dia, otroDia)}
+                              title={
+                                ocupado
+                                  ? `Reemplaza las sesiones de ${otroNombre}`
+                                  : `Copia a ${otroNombre}`
+                              }
+                              className={`border px-2.5 py-1.5 text-xs tracking-wide transition ${
+                                ocupado
+                                  ? "border-line text-muted hover:border-accent hover:text-accent"
+                                  : "border-line bg-surface text-ink hover:border-accent"
+                              }`}
+                            >
+                              {otroNombre.slice(0, 3)}
+                              {ocupado && <span className="ml-1 text-accent">•</span>}
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          onClick={() => copiarATodos(dia)}
+                          className="border border-line px-2.5 py-1.5 text-xs tracking-wide text-muted uppercase transition hover:border-accent hover:text-accent"
+                        >
+                          Todos
+                        </button>
+                      </div>
+                      <span className="mt-2 block text-[0.7rem] leading-relaxed text-muted">
+                        El punto naranja marca los días que ya tienen sesiones
+                        cargadas: copiar las reemplaza.
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
